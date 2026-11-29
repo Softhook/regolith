@@ -11,7 +11,7 @@ import { Battle } from './Battle';
 import { lessons } from './lessons';
 import { lit } from './lit';
 import { usePlayer } from './player';
-import { PictureView, pictureScene, Words } from './pictures';
+import { PictureView, Words } from './pictures';
 import { Status } from './Status';
 
 const NO_DISPATCH = () => false;
@@ -39,24 +39,13 @@ function Stage({ game, show, scene }: { game: GameState; show: Parameters<typeof
   );
 }
 
-/** The last screen: what to take away, and on to a practice game. */
+/** The last screen: what comes next, and on to a practice game. The lessons aren't said over again. */
 function End({ again, onPlay }: { again: () => void; onPlay: () => void }) {
   return (
     <div className="demo-end" role="status">
       <h3>That’s the game</h3>
-      <ul>
-        <li>
-          <b>Claim</b> an objective with mechs whose numbers add up exactly: one of your cubes goes on it.
-        </li>
-        <li>
-          <b>Fight</b>: lower totals win. Clear the enemies off an objective, and build Power to place a cube for free.
-        </li>
-        <li>
-          <b>Win</b> by placing all your cubes first.
-        </li>
-      </ul>
       <p>
-        A practice game uses the Basic rules, with no cards. When you want more, pick <b>Regolith</b> in the lobby.
+        The practice game is Basic: no cards. For the full game, pick <b>Regolith</b> in the lobby. <b>How to play</b> has every rule.
       </p>
       <div className="modal-actions">
         <button type="button" className="btn" onClick={again}>
@@ -119,10 +108,9 @@ export function Tutorial({ onClose, onPlay }: { onClose: () => void; onPlay: () 
       </header>
 
       {frame.picture ? (
-        // A picture carries its own words, right under it.
-        // Kept from one picture to the next of the same scene, so only what changes is redrawn.
-        <div className="mn mn-dark demo-bare" key={`bare:${p.at.lesson}:${pictureScene(frame.picture) ?? shown}`}>
-          <PictureView key={shown} name={frame.picture} playing={p.playing && !p.done} onEnd={p.pictureEnded} />
+        // A picture carries its own words, right under it. Each showing starts it afresh.
+        <div className="mn mn-dark demo-bare" key={`bare:${p.at.lesson}:${shown}`}>
+          <PictureView name={frame.picture} playing={p.playing && !p.done} onEnd={p.pictureEnded} />
         </div>
       ) : (
         <>

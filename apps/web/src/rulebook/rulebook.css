@@ -289,20 +289,17 @@ body.rb-standalone { margin: 0; padding: 24px 12px; background: #e8ebf3; }
 .mn-goalanim-flier { position: absolute; left: 0; top: 0; display: none; line-height: 0; pointer-events: none; z-index: 2; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .35)); }
 @media (prefers-reduced-motion: reduce) { .mn-goalanim-win strong { animation: none; } }
 
-/* One mech on its own screen (concepts.tsx MechProfile): who it is and how far it moves, then its power. */
-.mn-profile { display: grid; grid-template-rows: 160px auto; gap: 64px; justify-items: center; width: 100%; max-width: 420px; }
-.mn-profile > :first-child { align-self: end; animation: demo-in .35s ease-out; }
-/* The mech's drawing, below its die or its ability, in the same place on both (the Sniper's rifle reaches above it). */
-.mn-profile-art svg { display: block; width: min(100%, 300px); height: auto; }
-.mn-profile-who { display: grid; justify-items: center; gap: 10px; }
-.mn-profile-die { margin: 0; display: grid; justify-items: center; gap: 6px; }
-.mn .mn-profile-die figcaption b { font: 900 16px var(--display); letter-spacing: .04em; color: var(--mn-ink); }
-.mn-profile-move { margin: 0; font-size: 14px; color: var(--mn-soft); }
+/* One mech on its own screen (concepts.tsx MechProfile): its die and name, its ability, then its drawing. */
+.mn-profile { display: grid; gap: 64px; justify-items: center; width: 100%; max-width: 420px; }
+.mn-profile > :first-child { animation: demo-in .35s ease-out; }
+/* The mech's drawing, below its ability, in the same place for all six (the Sniper's rifle reaches above it). */
+.mn-profile-art svg { display: block; width: min(100%, 240px); height: auto; }
+.mn-profile-die { margin: 0 0 6px; display: flex; align-items: center; gap: 10px; }
+.mn .mn-profile-die figcaption b { font: 900 18px var(--display); letter-spacing: .04em; color: var(--mn-ink); }
 .mn-profile-ability { display: grid; gap: 6px; justify-items: center; text-align: center; }
 .mn-profile-ability .mn-svg { height: 64px; width: auto; }
-.mn-profile-ability small { font: 700 10.5px Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--mn-muted); }
 .mn-profile-ability .mn-ability { margin: 0; font-size: 15px; }
-.mn-profile-ability p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--mn-ink); }
+.mn-profile-ability p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--mn-ink); text-wrap: balance; }
 .mn-plain { fill: none; stroke: var(--mn-line); stroke-width: 1.2; }
 
 /* The abilities, acted out in a row (abilities.tsx): each loops, and fades out and back in to start over. */
@@ -434,7 +431,6 @@ body.rb-standalone { margin: 0; padding: 24px 12px; background: #e8ebf3; }
 .mn-chip.on { transform: scale(1.12); border-color: var(--mn-action); background: color-mix(in srgb, var(--mn-action) 18%, transparent); }
 .mn-chip.off { opacity: .4; }
 .mn-spend { min-height: 64px; align-items: center; }
-.mn-turn-over { margin: 0; min-height: 1.4em; font: 900 12px var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--mn-foe); }
 .mn-sumscene, .mn-fightscene { display: grid; gap: 10px; justify-items: center; width: 100%; }
 .mn-sum-eq { display: grid; gap: 4px; justify-items: center; }
 .mn-sum-eq .mn-eq { min-height: 46px; }
@@ -460,7 +456,6 @@ body.rb-standalone { margin: 0; padding: 24px 12px; background: #e8ebf3; }
 .mn-powerscene .mn-track { gap: 5px; flex-wrap: nowrap; }
 .mn-powerscene .mn-track > span:not(.mn-track-end) { width: 40px; height: 40px; font-size: 17px; transition: background .3s, color .3s; }
 .mn-powerscene .mn-track-end { margin-left: 8px; font-size: 22px; }
-.mn-power-target { display: grid; justify-items: center; gap: 4px; }
 @media (max-width: 480px) {
   .mn-scene-note { font-size: 15px; }
   .mn-powerscene .mn-track > span:not(.mn-track-end) { width: 32px; height: 32px; font-size: 14px; }

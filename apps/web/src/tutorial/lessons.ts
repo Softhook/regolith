@@ -3,13 +3,16 @@ import { buildLesson, type Fight, type Lesson, type LessonDef } from './script';
 import { HOME, mech, REFINERY } from './stage';
 
 /**
- * The demo's lessons, in the order a newcomer needs them. Each starts from its own laid-out position on the
- * training ground (stage.ts) and plays real actions through the engine (script.ts): the board is the game's own, so
- * what is taught here is what the game does. Positions are `[row, column]` on that board; see stage.ts
- * for the objectives and `RULES.md` for the rules a caption states.
+ * The demo's lessons, in the order a newcomer needs them: what wins, how a cube is placed, what a turn is, then
+ * what gets in the way and how to deal with it, and the mechs' abilities last, once the words they use (attack,
+ * refit, move) have been taught. Each starts from its own laid-out position on the training ground (stage.ts) and
+ * plays real actions through the engine (script.ts): the board is the game's own, so what is taught here is what
+ * the game does. Positions are `[row, column]` on that board; see stage.ts for the objectives and `RULES.md` for
+ * the rules a caption states.
  *
- * A rule is taught once, by a picture (pictures.tsx), which carries its own words; a board beat after it only
- * acts it out on the training ground, in a short caption. `**bold**` is what to take away.
+ * Each thing is said once. A rule is taught by a picture (pictures.tsx), which carries its own words; a board beat
+ * after it shows something the picture can't (the game's own screen, or the rule meeting another one), never the
+ * same thing again. `**bold**` is what to take away.
  */
 
 const at = (r: number, c: number) => ({ r, c });
@@ -17,6 +20,7 @@ const move = (die: string, r: number, c: number): Action => ({ type: 'move', die
 const attack = (die: string, target: string, wins: Fight['wins']): Fight => ({ act: { type: 'attack', die, target }, wins });
 const resolve: Action = { type: 'resolveCombat' };
 const advance: Action = { type: 'advance', move: true };
+const claim: Action = { type: 'claim', objective: REFINERY };
 
 const you = (i: number) => mech('you', i);
 const foe = (i: number) => mech('foe', i);
@@ -28,31 +32,18 @@ const goal: LessonDef = {
   beats: [{ picture: 'goal' }],
 };
 
-const mechs: LessonDef = {
-  id: 'mechs',
-  title: 'Your mechs',
-  blurb: 'Dice numbered 1 to 6, and what each can do',
-  beats: [
-    { picture: 'lineup' },
-    { picture: 'mech1' },
-    { picture: 'ability1' },
-    { picture: 'mech2' },
-    { picture: 'ability2' },
-    { picture: 'mech3' },
-    { picture: 'ability3' },
-    { picture: 'mech4' },
-    { picture: 'ability4' },
-    { picture: 'mech5' },
-    { picture: 'ability5' },
-    { picture: 'mech6' },
-    { picture: 'ability6' },
-  ],
+const claiming: LessonDef = {
+  id: 'claim',
+  title: 'Claiming',
+  blurb: 'Mechs that add up place a cube',
+  beats: [{ picture: 'lineup' }, { picture: 'sum' }, { picture: 'room' }],
 };
 
-const objectives: LessonDef = {
-  id: 'objectives',
-  title: 'Objectives',
-  blurb: 'What they are, and how to claim them',
+/** A turn on the practice map: the 3 walks up to the 5, and the two claim the Refinery. Every action spent. */
+const turn: LessonDef = {
+  id: 'turn',
+  title: 'Your turn',
+  blurb: 'Three actions to move and claim',
   setup: {
     you: [
       [3, 2, 5],
@@ -61,51 +52,23 @@ const objectives: LessonDef = {
   },
   hud: ['actions', 'cubes'],
   beats: [
-    { picture: 'perimeter' },
-    { picture: 'objective' },
-    { picture: 'home' },
-    {
-      say: 'The practice map: two homes, and the **Refinery**, an 8.',
-      show: { objectives: { [HOME.you]: 'Your home', [HOME.foe]: 'Rival’s home', [REFINERY]: 'Refinery: an 8' } },
-    },
-    { picture: 'sum' },
-    {
-      say: 'On the board: the 3 joins the 5 to make 8, and we claim the Refinery.',
-      show: { objectives: { [REFINERY]: 'Needs 8' }, look: [you(0), you(1)] },
-      play: [move(you(1), 3, 3), { type: 'claim', objective: REFINERY }],
-      then: { objectives: { [REFINERY]: 'Our cube' } },
-    },
-  ],
-};
-
-const turn: LessonDef = {
-  id: 'turn',
-  title: 'Your turn',
-  blurb: 'Three actions, then your rival',
-  beats: [{ picture: 'turn' }],
-};
-
-const actions: LessonDef = {
-  id: 'actions',
-  title: 'Actions',
-  blurb: 'Five ways to spend them',
-  beats: [{ picture: 'actions' }],
-};
-
-const moving: LessonDef = {
-  id: 'move',
-  title: 'Moving',
-  blurb: 'How far a mech goes',
-  setup: {
-    you: [[3, 1, 3]],
-  },
-  hud: ['actions'],
-  beats: [
+    { picture: 'turn' },
     { picture: 'reach' },
     {
-      say: 'On the board, the **dots** show where this 3 can go: around objectives and other mechs, never through. It walks to one.',
-      play: [move(you(0), 4, 3)],
-      show: { pick: you(0) },
+      say: 'On the board, the **dots** show where our 3 can go: never through objectives or mechs.',
+      show: { pick: you(1), objectives: { [HOME.you]: 'Your home', [HOME.foe]: 'Rival’s home', [REFINERY]: 'Needs 8' } },
+    },
+    {
+      say: 'One move puts it beside the 5: **5 + 3 = 8**.',
+      show: { objectives: { [REFINERY]: 'Needs 8' }, look: [you(0), you(1)] },
+      play: [move(you(1), 3, 3)],
+      then: { claim: REFINERY, look: [you(0), you(1)] },
+    },
+    {
+      say: 'Then **claim**: all **3** actions spent.',
+      show: { claim: REFINERY },
+      play: [claim],
+      then: { objectives: { [REFINERY]: 'Our cube' } },
     },
   ],
 };
@@ -114,51 +77,68 @@ const fight: LessonDef = {
   id: 'fight',
   title: 'Fighting',
   blurb: 'Lower totals win',
+  beats: [{ picture: 'fight' }, { picture: 'outcome' }],
+};
+
+/** Zones in a picture; then, on the board, a contested Refinery cleared by a fight and claimed in the same turn. */
+const blocking: LessonDef = {
+  id: 'blocking',
+  title: 'Blocking',
+  blurb: 'Enemy mechs get in the way',
   setup: {
-    you: [[2, 2, 2]],
+    you: [
+      [3, 2, 5],
+      [4, 3, 3],
+    ],
     foe: [[3, 3, 6]],
   },
-  hud: ['actions'],
+  hud: ['actions', 'cubes'],
   beats: [
-    { picture: 'fight' },
-    { picture: 'outcome' },
+    { picture: 'zone' },
     {
-      say: 'On the board: our 2 attacks their 6…',
-      show: { pick: you(0) },
-      play: [attack(you(0), foe(0), 'attacker')],
+      say: 'The same **8** again, but their 6 on the perimeter **contests** it: no claim while it’s there.',
+      show: { objectives: { [REFINERY]: 'Contested' }, look: [foe(0)] },
     },
     {
-      say: '…wins, and steps in.',
-      play: [resolve, advance],
+      say: 'So our 3 attacks it…',
+      show: { pick: you(1), objectives: { [REFINERY]: 'Contested' } },
+      play: [attack(you(1), foe(0), 'attacker')],
+    },
+    {
+      say: '…wins, and steps in: still **8**, and now we can claim.',
+      play: [resolve, advance, claim],
+      then: { objectives: { [REFINERY]: 'Our cube' } },
     },
   ],
 };
 
-const holding: LessonDef = {
-  id: 'holding',
-  title: 'Blocking',
-  blurb: 'Enemy mechs get in the way',
-  beats: [{ picture: 'zone' }, { picture: 'contested' }],
-};
-
+/** Power in a picture; then, on the board, the win that makes 6, and a cube placed where a claim couldn't go. */
 const takeover: LessonDef = {
   id: 'takeover',
   title: 'Take Over',
   blurb: 'Power places a cube for free',
-  setup: { you: [[2, 2, 2]], foe: [[2, 3, 5]], power: { you: 5 } },
+  setup: {
+    you: [[2, 2, 2]],
+    foe: [
+      [2, 3, 5],
+      [4, 3, 4],
+    ],
+    power: { you: 5 },
+  },
   hud: ['power', 'cubes'],
   beats: [
     { picture: 'power' },
     {
-      say: 'On the board, our **Power** is **5**. One more win…',
-      show: { look: [you(0), foe(0)] },
+      say: 'Our Power is **5**. One more win…',
+      show: { look: [you(0), foe(0)], objectives: { [REFINERY]: 'Contested' } },
       play: [attack(you(0), foe(0), 'attacker')],
-      then: { look: [you(0), foe(0)] },
+      then: { look: [you(0), foe(0)], objectives: { [REFINERY]: 'Contested' } },
     },
     {
-      say: '…makes **6**: **Take Over**. We place a cube on the Refinery, free.',
+      say: '…makes **6**: a cube on **any** objective with room, even a **contested** one. Power resets to **1**.',
+      show: { objectives: { [REFINERY]: 'Contested' } },
       play: [resolve, advance, { type: 'takeOver', objective: REFINERY }],
-      then: { objectives: { [REFINERY]: 'Our cube, free' } },
+      then: { objectives: { [REFINERY]: 'Our cube, though contested' } },
     },
   ],
 };
@@ -170,7 +150,21 @@ const salvage: LessonDef = {
   beats: [{ picture: 'drop' }, { picture: 'refit' }],
 };
 
-const defs: LessonDef[] = [goal, mechs, objectives, turn, actions, moving, fight, holding, takeover, salvage];
+const abilities: LessonDef = {
+  id: 'abilities',
+  title: 'Abilities',
+  blurb: 'What each kind of mech can do',
+  beats: [
+    { picture: 'mech1' },
+    { picture: 'mech2' },
+    { picture: 'mech3' },
+    { picture: 'mech4' },
+    { picture: 'mech5' },
+    { picture: 'mech6' },
+  ],
+};
+
+const defs: LessonDef[] = [goal, claiming, turn, fight, blocking, takeover, salvage, abilities];
 
 let built: Lesson[] | undefined;
 

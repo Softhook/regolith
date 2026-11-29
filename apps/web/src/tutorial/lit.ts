@@ -1,4 +1,4 @@
-import { cellOf, perimeterSpaces, same, type GameState } from '@regolith/engine';
+import { cellOf, perimeterBlockers, perimeterSpaces, same, type GameState } from '@regolith/engine';
 import { legalFor } from '../game/legal';
 import { highlightsFor, noHighlights, type Highlights } from '../game/highlights';
 import type { Show } from './script';
@@ -13,8 +13,11 @@ export function lit(game: GameState, show: Show | undefined): Highlights {
   if (!show) return noHighlights();
   const sel = show.pick ? ({ kind: 'mech', die: show.pick } as const) : undefined;
   const h = sel ? highlightsFor(game, sel, legalFor(game), true) : noHighlights();
-  for (const [id, label] of Object.entries(show.objectives ?? {})) {
-    h.objectives.set(Number(id), { tone: Number(id) === HOME.you || Number(id) === HOME.foe ? 'start' : 'claim', label });
+  // A home is marked as a start; an objective an enemy mech contests, as the game marks a blocked claim.
+  for (const [key, label] of Object.entries(show.objectives ?? {})) {
+    const id = Number(key);
+    const contested = perimeterBlockers(game, game.turn.player, game.board.objectives[id]).length > 0;
+    h.objectives.set(id, { tone: id === HOME.you || id === HOME.foe ? 'start' : contested ? 'blocked' : 'claim', label });
   }
   if (show.claim !== undefined) h.objectives.set(show.claim, { tone: 'claim', label: sum(game, show.claim) });
   // Your own mechs are pointed at in the game's friendly ring, the rival's in the one for targets.

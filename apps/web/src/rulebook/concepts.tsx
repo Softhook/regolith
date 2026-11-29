@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { baseMovement, RULESETS } from '@regolith/engine';
+import { RULESETS } from '@regolith/engine';
 import { CubeIcon, Diagram, DieIcon, ObjectiveMarks, Tile, cubeSpot, flower, type At, type Who } from './diagrams';
 import { AbilityFigure } from './abilities';
 
@@ -187,45 +187,37 @@ export function GoalAnimation() {
   );
 }
 
-/** Each mech's ability in a line, for a screen with room for one. The manual has the rules text in full. */
+/**
+ * Each mech's ability in a line, for a screen with room for one: what it does and, where it matters, that it costs
+ * no action. The manual has the rules text in full.
+ */
 const ABILITY_LINE: Record<number, string> = {
-  1: 'Attacks an adjacent enemy for free, without using its move.',
-  2: 'Carries a nearby mech of yours as it moves, then sets it down beside it.',
-  3: 'Swaps places with any other mech of yours.',
-  4: 'Refits itself as a Tactician (3) or a Sniper (5).',
-  5: 'Shoots the first mech in a straight line, at any distance, without moving.',
-  6: 'Fires a barrier down a line. Nothing can pass it.',
+  1: 'Attacks an enemy next to it for no action, and can still move.',
+  2: 'Carries one of your nearby mechs along as it moves.',
+  3: 'Swaps places with any other mech of yours, for no action.',
+  4: 'Refits to a 3 or a 5 of your choice, for no action.',
+  5: 'Attacks the first mech in a straight line, at any range, without moving.',
+  6: 'Fires a barrier down a line, for no action. Nothing can pass it.',
 };
 
 /**
- * One mech on a screen of its own, its drawing below, in two parts so each has room: first its die (the mech as
- * the map shows it) with its name and how far it moves, then its ability. The same for each of the six, so they
- * can be compared.
+ * One mech on a screen of its own: its die (the mech as the map shows it) and name, its ability in a line and
+ * acted out, and its drawing below. The same for each of the six, so they can be compared.
  */
-export function MechProfile({ v, part }: { v: number; part: 'who' | 'ability' }) {
-  const steps = baseMovement(v);
+export function MechProfile({ v }: { v: number }) {
   return (
     <div className="mn-profile">
-      {part === 'who' ? (
-        <div className="mn-profile-who">
-          <figure className="mn-profile-die">
-            <DieIcon v={v} size={72} />
-            <figcaption>
-              <b>{MECHS[v].name}</b>
-            </figcaption>
-          </figure>
-          <p className="mn-profile-move">
-            Moves up to <b>{steps}</b> {steps > 1 ? 'spaces' : 'space'}
-          </p>
-        </div>
-      ) : (
-        <div className="mn-profile-ability">
-          <small>{MECHS[v].name}’s ability</small>
-          <span className="mn-ability">{MECHS[v].ability.name}</span>
-          <p>{ABILITY_LINE[v]}</p>
-          <AbilityFigure v={v} />
-        </div>
-      )}
+      <div className="mn-profile-ability">
+        <figure className="mn-profile-die">
+          <DieIcon v={v} size={48} />
+          <figcaption>
+            <b>{MECHS[v].name}</b>
+          </figcaption>
+        </figure>
+        <span className="mn-ability">{MECHS[v].ability.name}</span>
+        <p>{ABILITY_LINE[v]}</p>
+        <AbilityFigure v={v} />
+      </div>
       <span className="mn-profile-art mn-mech-art" aria-hidden="true">
         <DieIcon v={v} size={340} mechIllustration portrait />
       </span>

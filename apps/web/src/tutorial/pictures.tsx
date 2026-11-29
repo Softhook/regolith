@@ -43,8 +43,6 @@ interface Picture {
   steps: readonly Step[];
   /** The drawing at step `s`, counted from 0. */
   draw: (s: number) => ReactNode;
-  /** Pictures in a row with the same scene share one screen: going from one to the next, only what differs changes. */
-  scene?: string;
 }
 
 /**
@@ -96,31 +94,23 @@ export function Words({ text }: { text: string }) {
 }
 
 const at = (r: number, c: number): At => [r, c];
-/** The tiles' middles, as in the manual's diagrams: one tile at [0, 0], the next to its upper right. */
+/** The tile's middle, as in the manual's diagrams. */
 const HERE = at(0, 0);
-const RIGHT = at(-2, 3);
-const TWO_TILES = [...flower(HERE), ...flower(RIGHT)];
 
 // ------------------------------------------------------------------ the mechs
 
-const LINEUP = picture(
-  [
-    { hold: 0, say: 'Your pieces are **mechs**: dice numbered **1 to 6**, each kind with its own name.' },
-    { hold: 0, say: 'Each kind also has an **ability**. Here they are, one by one.' },
-  ],
-  () => <MechKeys />,
-);
+const LINEUP = picture([{ hold: 0, say: 'Your **mechs** are dice. Each number, **1 to 6**, is a different kind.' }], () => <MechKeys />);
 
 // ------------------------------------------------------------------ the map
 
-const OBJECTIVE = picture(
+/** The objectives lit at each step: the 7, then the bigger ones one at a time, then all four. */
+const ROOM_LIT = [7, 8, 9, 10, 10];
+
+const ROOM = picture(
   [
-    { hold: 0, say: 'An **objective** is a numbered building, from **7** to **10**.' },
-    { hold: 0, say: 'A **7** has room for **1** cube.' },
-    { hold: 0, say: 'An **8** has room for **2** cubes.' },
-    { hold: 0, say: 'A **9** has room for **3** cubes.' },
-    { hold: 0, say: 'A **10** has room for **4** cubes.' },
-    { hold: 0, say: 'Each holds **at most one** of your cubes, so you need **several** objectives.' },
+    { hold: 0, say: 'A **7** holds **one** cube: claim it first, and nobody else can.' },
+    ...under('Bigger ones hold more, up to **4** on a **10**.', [700, 700, 1500]),
+    { hold: 0, say: 'But each holds only **one** of yours, so you need **several** objectives.' },
   ],
   (s) => (
     <div
@@ -128,77 +118,22 @@ const OBJECTIVE = picture(
       role="img"
       aria-label="A 7 holds 1 cube, an 8 holds 2, a 9 holds 3 and a 10 holds 4, at most one of each player's."
     >
-      {[7, 8, 9, 10].map((n) => {
-        const on = s === 0 || s === 5 || s === n - 6;
-        return (
-          <div key={n} className={on ? 'on' : 'off'}>
-            <ObjectiveIcon n={n} size={80} />
-            <span className="mn-spaces">
-              {Array.from({ length: n - 6 }, (_, i) => (
-                <CubeIcon key={i} size={18} empty />
-              ))}
-            </span>
-            <small>{s === 0 ? '' : `holds ${n - 6}`}</small>
-          </div>
-        );
-      })}
+      {[7, 8, 9, 10].map((n) => (
+        <div key={n} className={n <= ROOM_LIT[s] ? 'on' : 'off'}>
+          <ObjectiveIcon n={n} size={80} />
+          <span className="mn-spaces">
+            {Array.from({ length: n - 6 }, (_, i) => (
+              <CubeIcon key={i} size={18} empty />
+            ))}
+          </span>
+          <small>{`holds ${n - 6}`}</small>
+        </div>
+      ))}
     </div>
   ),
 );
 
 const RING = around(HERE);
-const PERIMETER = picture(
-  [
-    { hold: 0, say: 'This is an objective, an **8**.' },
-    // The six spaces light up one at a time, under the same words.
-    ...under('The six spaces around it are its **perimeter**.', [450, 450, 450, 450, 450, 1500]),
-  ],
-  (s) => (
-    <Diagram cells={flower(HERE)} scale={2.6} label="An 8, and the six spaces around it, its perimeter.">
-      <Tile id="p8-01" at={HERE} />
-      <Glow cells={RING.slice(0, Math.min(s, 6))} />
-      <ObjectiveMarks at={HERE} n={8} />
-    </Diagram>
-  ),
-);
-
-/** Where each side's 3 mechs start: round its home, on the sides away from the other home. */
-const HOME_MECHS: readonly (readonly [At, number, 'you' | 'foe'])[] = [
-  [at(1, 0), 5, 'you'],
-  [at(0, -1), 3, 'you'],
-  [at(1, -1), 2, 'you'],
-  [at(-3, 3), 4, 'foe'],
-  [at(-2, 4), 6, 'foe'],
-  [at(-3, 4), 1, 'foe'],
-];
-
-const HOME = picture(
-  [
-    { hold: 0, say: 'Each player has a **home** objective.' },
-    { hold: 0, say: 'Each starts with a **cube** on it, and their **3 mechs** around it.' },
-    { hold: 0, say: 'The rest of your cubes wait beside the map.' },
-  ],
-  (s) => (
-    <div className="mn-home">
-      <Diagram cells={TWO_TILES} scale={2.1} label="Two home objectives, each with its player's cube and 3 mechs.">
-        <Tile id="p7-01" at={HERE} />
-        <Tile id="p7-01" at={RIGHT} />
-        <ObjectiveMarks at={HERE} n={7} cubes={s >= 1 ? ['you'] : []} />
-        <ObjectiveMarks at={RIGHT} n={7} cubes={s >= 1 ? ['foe'] : []} />
-        {s >= 1 && HOME_MECHS.map(([p, v, who]) => <Mech key={p.join()} at={p} v={v} who={who} />)}
-      </Diagram>
-      {/* However many cubes the map gives: one placed, the rest to go. */}
-      <div className={s >= 2 ? 'mn-tray on' : 'mn-tray'} aria-label="Your cubes: one placed, the rest to go">
-        {Array.from({ length: 4 }, (_, i) => (
-          <CubeIcon key={i} size={30} empty={i > 0} />
-        ))}
-        <span className="mn-tray-more" aria-hidden="true">
-          …
-        </span>
-      </div>
-    </div>
-  ),
-);
 
 // ------------------------------------------------------------------ the turn
 
@@ -210,44 +145,17 @@ const MOVES = [
   ['Claim', 2],
 ] as const;
 
-/** The actions left at each step: 3, spent one at a time, then none. */
-const LEFT = [3, 2, 1, 0, 0];
-
+/** A turn's 3 actions, and what each action costs: Claim lit up, the one that costs 2. */
 const TURN = picture(
   [
-    { hold: 0, say: 'On your turn you have **3 actions** to spend.' },
-    ...under('Spend them in any order, on any of your mechs…', [900, 900, 900]),
-    { hold: 0, say: 'No actions left: the turn passes to your **rival**.' },
+    { hold: 0, say: 'Each turn you have **3 actions**.' },
+    { hold: 0, say: 'A **claim** costs **2**. Everything else costs **1**.' },
   ],
   (s) => {
-    const left = LEFT[s];
+    const [name, cost] = s ? MOVES[MOVES.length - 1] : [undefined, 3];
     return (
       <div className="mn-turn">
-        <div className="mn-actionbar" role="img" aria-label={`${left} of 3 actions left`}>
-          {[0, 1, 2].map((i) => (
-            <ActionHex key={i} size={56} off={i >= left} />
-          ))}
-        </div>
-        <p className="mn-turn-over" aria-hidden={s !== 4}>
-          {s === 4 ? 'Rival’s turn' : ''}
-        </p>
-      </div>
-    );
-  },
-);
-
-/** The actions by name, with what they cost; what each does is its own lesson, next. */
-const ACTIONS = picture(
-  [
-    { hold: 0, say: 'There are **five** actions. The next lessons take them one by one.' },
-    { hold: 0, say: '**Claim** costs **2** actions. The others cost **1**.' },
-  ],
-  (s) => {
-    // Step 0 shows them all; step 1 lights up Claim, the one that costs 2.
-    const [name, cost] = s ? MOVES[MOVES.length - 1] : [undefined, 0];
-    return (
-      <div className="mn-turn">
-        <div className="mn-actionbar mn-spend" role="img" aria-label={name ? `${name} costs ${cost}` : 'Five actions'}>
+        <div className="mn-actionbar mn-spend" role="img" aria-label={name ? `${name} costs ${cost}` : '3 actions'}>
           {Array.from({ length: cost }, (_, i) => (
             <ActionHex key={`${name}${i}`} size={56} />
           ))}
@@ -275,19 +183,18 @@ const WALK = [HERE, at(0, 1), at(0, 2), at(0, 3)];
 
 const REACH = picture(
   [
-    { hold: 0, say: 'A mech moves **one space** at a time…' },
-    { hold: 0, say: '…up to **3** spaces: this 2 goes 3. The whole move is **1 action**.' },
-    { hold: 0, say: 'Only the **1** is slow: it goes **1**.' },
-    ...under('Pick a space and it walks there. Each mech moves **once** a turn.', [900, 900, 1500]),
+    { hold: 0, say: 'A mech **moves** up to **3** spaces.' },
+    { hold: 0, say: 'The **1** moves just **1**.' },
+    ...under('Each mech moves **once** a turn.', [900, 900, 1500]),
   ],
   (s) => {
     // A 2 reaches 3 and a 1 reaches 1; then the 2 walks along WALK, one space a step.
-    const v = s === 2 ? 1 : 2;
-    const walked = Math.max(0, s - 2);
+    const v = s === 1 ? 1 : 2;
+    const walked = Math.max(0, s - 1);
     return (
       <Diagram cells={FIELD} scale={1.9} label="A 2 reaches 3 spaces; a 1 reaches only 1.">
         <Glow cells={FIELD} tone="plain" />
-        {s < 3 && <Dots cells={within(s === 1 ? 3 : 1).filter((p) => p[0] || p[1])} />}
+        {s < 2 && <Dots cells={within(s === 0 ? 3 : 1).filter((p) => p[0] || p[1])} />}
         {walked > 0 && (
           <>
             <Mech at={HERE} v={v} ghost />
@@ -314,7 +221,11 @@ const SIX: readonly [At, number] = [at(-1, 0), 6];
 const THREE: readonly [At, number] = [at(0, 1), 3];
 const TWO: readonly [At, number] = [at(1, 0), 2];
 
+/** The perimeter's six spaces light up one at a time, before any mech arrives. */
+const RING_STEPS = 6;
+
 const SUMS: Sum[] = [
+  ...Array.from({ length: RING_STEPS }, (): Sum => ({ mine: [] })),
   { mine: [] },
   { mine: [SIX], result: { ok: false, text: 'not enough' } },
   { mine: [SIX, THREE, TWO], result: { ok: false, text: 'too many: no claim' } },
@@ -324,26 +235,29 @@ const SUMS: Sum[] = [
 
 const SUM = picture(
   [
-    { hold: 0, say: 'To **claim** an objective, your mechs on its **perimeter** must add up to **exactly** its number.' },
-    { hold: 0, say: 'This is a **9**. A 6 on its perimeter makes 6: not enough.' },
-    { hold: 0, say: 'A 3 and a 2 join it: 11. **Every** mech of yours there counts, so that’s too many.' },
-    { hold: 0, say: 'The 2 steps away: 6 + 3 = **9**.' },
-    { hold: 0, say: '**Claim** it: one of your cubes goes on. **One fewer** to place.' },
+    ...under('The six spaces round an objective are its **perimeter**.', [450, 450, 450, 450, 450, 1500]),
+    { hold: 0, say: 'To **claim** it, your mechs there must total **exactly** its number.' },
+    { hold: 0, say: 'This is a **9**. One 6: not enough.' },
+    { hold: 0, say: 'A 3 and a 2 join: 11, too many. **Every** mech there counts.' },
+    { hold: 0, say: 'Move the 2 off: 6 + 3 = **9**.' },
+    { hold: 0, say: '**Claim** it: one of your cubes goes on.' },
   ],
   (s) => {
     const { mine, result, claimed } = SUMS[s];
     const total = mine.reduce((n, [, v]) => n + v, 0);
+    const ring = s < RING_STEPS;
     return (
       <div className="mn-sumscene">
         <Diagram cells={flower(HERE)} scale={2.3} label="A 9 and the mechs on its perimeter.">
           <Tile id="p9-01" at={HERE} />
-          <Glow cells={RING} />
+          <Glow cells={ring ? RING.slice(0, s + 1) : RING} />
           <ObjectiveMarks at={HERE} n={9} cubes={claimed ? ['you'] : []} />
           {mine.map(([p, v]) => (
             <Mech key={p.join()} at={p} v={v} />
           ))}
         </Diagram>
-        <div className="mn-sum-eq">
+        {/* The sum waits until there is a claim to talk about, holding its place so the drawing doesn't jump. */}
+        <div className="mn-sum-eq" style={ring ? { visibility: 'hidden' } : undefined}>
           <div className="mn-eq" aria-label={`${total}`}>
             {mine.length === 0 && <span className="mn-eq-none">no mechs yet</span>}
             {mine.map(([p, v], i) => (
@@ -419,14 +333,14 @@ function FightSide({ role, roll, win, lose }: { role: 'Attacker' | 'Defender'; r
 
 const FIGHT = picture(
   [
-    { hold: 0, say: 'A mech **attacks** by moving into an enemy mech: that’s its move for the turn.' },
+    { hold: 0, say: 'A mech **attacks** by moving into an enemy, using its move.' },
     { hold: 0, say: 'Each side rolls a die and adds its mech’s number.' },
-    { hold: 0, say: 'The attacker rolls the **black** die: 2 + 3 = 5.' },
-    { hold: 0, say: 'The defender rolls the **white** die: 4 + 2 = 6.' },
-    { hold: 0, say: 'The **lower total wins**: 5 beats 6.' },
-    { hold: 0, say: 'A tie? **The attacker wins ties.**' },
-    { hold: 0, say: 'Losing the roll? Spend your **atomic**: it turns your die into a **1**.' },
-    { hold: 0, say: 'Now 2 + 1 = 3 beats 6. You have **one** atomic for the **whole game**.' },
+    { hold: 0, say: 'Our 2 rolls a 3: **5**.' },
+    { hold: 0, say: 'Their 4 rolls a 2: **6**.' },
+    { hold: 0, say: 'The **lower** total wins: 5 beats 6.' },
+    { hold: 0, say: 'A tie, 5 against 5, goes to the **attacker**.' },
+    { hold: 0, say: 'Rolled a 5? 7 loses. Fire your **atomic**: your die becomes a **1**.' },
+    { hold: 0, say: '2 + 1 = **3**: a win. You get **one** atomic a game.' },
   ],
   (s) => {
     const f = FIGHTS[s];
@@ -460,11 +374,11 @@ const NEXT = at(0, 1);
 
 const OUTCOME = picture(
   [
-    { hold: 0, say: 'Our 2 attacks their 4, and **wins**.' },
-    { hold: 0, say: 'The defender is **destroyed**: re-rolled, it goes to its owner’s **salvage yard**.' },
-    { hold: 0, say: 'Our 2 may **step in**.' },
-    { hold: 0, say: 'Next turn it attacks their 6, and **loses**…' },
-    { hold: 0, say: '…so it goes back where it came from. Nothing else happens.' },
+    { hold: 0, say: 'If the **attacker** wins…' },
+    { hold: 0, say: '…the defender is **destroyed**: re-rolled into its owner’s **salvage yard**…' },
+    { hold: 0, say: '…and the attacker may **step in**.' },
+    { hold: 0, say: 'If the **defender** wins…' },
+    { hold: 0, say: '…the attacker goes back, unharmed.' },
   ],
   (s) => (
     <Diagram cells={flower(HERE)} left={78} scale={2.1} label="An attack that wins destroys the defender, and one that loses goes back.">
@@ -489,10 +403,10 @@ const ZONE_ROUTE = [at(2, -1), at(1, -1), at(0, -1), at(-1, -1)];
 
 const ZONE_SCENE = picture(
   [
-    { hold: 0, say: 'An enemy mech controls the **spaces next to it**: its **zone**.' },
+    { hold: 0, say: 'The spaces next to an enemy mech are its **zone**.' },
     { hold: 0, say: 'Our 3 wants to walk past it…' },
     { hold: 0, say: '…but entering the zone, it **must stop**, even with steps to spare.' },
-    { hold: 0, say: 'With steps left, the same move can still **attack** it.' },
+    { hold: 0, say: 'If it has steps left, that same move can still **attack** it.' },
   ],
   (s) => (
     <Diagram cells={GROUND} scale={2.1} label="A mech that moves next to an enemy must stop there, and can still attack it.">
@@ -506,34 +420,13 @@ const ZONE_SCENE = picture(
   ),
 );
 
-const CONTESTED = picture(
-  [
-    { hold: 0, say: 'Your 5 and 3 make **8** here…' },
-    { hold: 0, say: '…but an **enemy mech** on its perimeter makes it **contested**: you can’t claim it.' },
-    { hold: 0, say: 'Attack it and win: it’s **destroyed**…' },
-    { hold: 0, say: '…so the 8 is open again: claim it.' },
-  ],
-  (s) => (
-    <Diagram cells={flower(HERE)} scale={2.6} label="Your 5 and 3 make 8, but an enemy 6 on the perimeter blocks the claim.">
-      <Tile id="p8-01" at={HERE} />
-      <Glow cells={RING} />
-      <ObjectiveMarks at={HERE} n={8} cubes={s === 3 ? ['you'] : []} />
-      {s >= 1 && s <= 2 && <Mech at={at(0, -1)} v={6} who="foe" />}
-      {s === 2 && <Path cells={[at(-1, 0), at(0, -1)]} attack />}
-      <Mech at={at(-1, 0)} v={5} />
-      <Mech at={at(1, 0)} v={3} />
-    </Diagram>
-  ),
-);
-
 // ------------------------------------------------------------------ bringing mechs back
 
 const DROP = picture(
   [
-    { hold: 0, say: 'A destroyed mech waits in your **salvage yard**.' },
-    { hold: 0, say: '**Drop** it onto an empty perimeter space of an objective with **your cube** on it.' },
-    { hold: 0, say: 'It comes back with the number it rolled, ready to fight.' },
-    { hold: 0, say: 'Each claim is another place to drop. Not a **contested** one, but your **home** is always open.' },
+    { hold: 0, say: '**Drop** a mech from your **salvage yard**…' },
+    { hold: 0, say: '…onto an empty perimeter space of an objective with **your cube**.' },
+    { hold: 0, say: 'Each claim is another place to drop, unless **contested**. Your **home** is always open.' },
   ],
   (s) => (
     <Diagram
@@ -560,10 +453,10 @@ const DROP = picture(
 
 const REFIT = picture(
   [
-    { hold: 0, say: 'This **6** isn’t the number your claim needs.' },
-    { hold: 1200, say: '**Refit** it: **re-roll** the die.' },
-    { hold: 0, say: 'It rolls **until** it shows a number it hasn’t shown this turn. A new number is a **new mech**.' },
-    { hold: 0, say: 'A mech in your **salvage yard** can be refitted too.' },
+    { hold: 0, say: 'This **6** doesn’t fit your claim…' },
+    { hold: 1200, say: '…so **Refit** it: re-roll the die…' },
+    { hold: 0, say: '…until it shows a number it hasn’t shown this turn.' },
+    { hold: 0, say: 'You can refit in your **salvage yard** too, before dropping.' },
   ],
   (s) => (
     <div className="mn-refit">
@@ -577,19 +470,14 @@ const REFIT = picture(
 
 // ------------------------------------------------------------------ power
 
-/** Power, step by step: wins as the attacker raise it, losses as the defender lower it, until it reaches 6. */
-const POWERS = [1, 2, 3, 2, 2, 3, 4, 5, 6, 6, 1];
+/** Power, step by step: a win as the attacker raises it, a loss as the defender lowers it, then up to 6. */
+const POWERS = [1, 2, 1, 2, 3, 4, 5, 6];
 const POWER = picture(
   [
     { hold: 0, say: 'Your **Power** starts at **1**.' },
     { hold: 0, say: 'Win a fight as the **attacker**: **+1**.' },
-    { hold: 0, say: 'And again: **+1**.' },
-    { hold: 0, say: 'Lose a fight as the **defender**: **−1**.' },
-    { hold: 0, say: 'Any other fight changes **nothing**.' },
-    ...under('Win, win, win: **+1** each time…', [800, 800, 800]),
-    { hold: 0, say: 'At **6**: **Take Over**!' },
-    { hold: 0, say: 'Place a cube on **any** objective with room for yours, even a **contested** one.' },
-    { hold: 0, say: 'Then your Power drops back to **1**.' },
+    { hold: 0, say: 'Lose one as the **defender**: **−1**. No other fight changes it.' },
+    ...under('Reach **6** to **Take Over**: place a cube for free.', [450, 450, 450, 450, 1500]),
   ],
   (s) => {
     const power = POWERS[s];
@@ -606,10 +494,6 @@ const POWER = picture(
             → <CubeIcon size={26} />
           </span>
         </div>
-        <div className="mn-power-target">
-          <ObjectiveIcon n={9} size={74} cubes={s >= 9 ? ['you'] : []} />
-          <small>{s >= 9 ? 'placed, free' : 'any objective'}</small>
-        </div>
       </div>
     );
   },
@@ -620,46 +504,32 @@ const POWER = picture(
 /** A picture with nothing to play: one drawing, held for `hold` ms with `say` under it. */
 const single = (hold: number, say: string, drawing: ReactNode) => picture([{ hold, say }], () => drawing);
 
-/** One mech on screens of its own: who it is and how far it moves, then its ability. The drawings say it all. */
-const mech = (v: number): Picture => ({ ...single(4000, '', <MechProfile v={v} part="who" />), scene: `mech${v}` });
-const ability = (v: number): Picture => ({ ...single(6000, '', <MechProfile v={v} part="ability" />), scene: `mech${v}` });
+/** One mech on a screen of its own: its die, its name and its ability, acted out. The first says what an ability is. */
+const mech = (v: number, say = ''): Picture => single(7000, say, <MechProfile v={v} />);
 
 const PICTURES = {
   // Long enough for the animation to place its last cube and say you win.
-  goal: single(8000, 'Welcome to **Regolith**. Be the first to place **all your cubes** on **objectives**.', <GoalAnimation />),
+  goal: single(8000, 'Be the first to place **all your cubes** on **objectives**.', <GoalAnimation />),
   lineup: LINEUP,
-  mech1: mech(1),
-  ability1: ability(1),
-  mech2: mech(2),
-  ability2: ability(2),
-  mech3: mech(3),
-  ability3: ability(3),
-  mech4: mech(4),
-  ability4: ability(4),
-  mech5: mech(5),
-  ability5: ability(5),
-  mech6: mech(6),
-  ability6: ability(6),
-  objective: OBJECTIVE,
-  perimeter: PERIMETER,
-  home: HOME,
-  turn: TURN,
-  actions: ACTIONS,
-  reach: REACH,
   sum: SUM,
+  room: ROOM,
+  turn: TURN,
+  reach: REACH,
   fight: FIGHT,
   outcome: OUTCOME,
   zone: ZONE_SCENE,
-  contested: CONTESTED,
+  power: POWER,
   drop: DROP,
   refit: REFIT,
-  power: POWER,
+  mech1: mech(1, 'Each mech has its own special **ability**, usable once a turn.'),
+  mech2: mech(2),
+  mech3: mech(3),
+  mech4: mech(4),
+  mech5: mech(5),
+  mech6: mech(6),
 } satisfies Record<string, Picture>;
 
 export type PictureName = keyof typeof PICTURES;
-
-/** The scene a picture shares with its neighbours, if any. */
-export const pictureScene = (name: PictureName): string | undefined => PICTURES[name].scene;
 
 /** A picture, played once through from its first step while `playing`, then `onEnd`. */
 export function PictureView({ name, playing, onEnd }: { name: PictureName; playing: boolean; onEnd: () => void }) {
