@@ -68,15 +68,10 @@ const RESEARCH = 290;
 /** The same two tracks as flat inks (the game's --power and --res): Regolith oxide for Power, ice for Research. */
 export const TRACK_INK = { power: '#E0703A', research: '#A9C9D3' } as const;
 
-/** The two combat dice, in print and in the game: black for the attacker, white for the defender. */
-export const COMBAT_DICE = {
-  attacker: { color: '#1b1f2e', pip: '#ff6b81' },
-  defender: { color: '#f4f6fb', pip: '#14192b' },
-} as const;
-
 /**
- * Card categories (data/cards.yaml `category`): accent hue and label, in the game and in print. Hues are
- * far apart so cards sort by colour at a glance. Each has an icon of the same name (icons.ts).
+ * Card categories (data/cards.yaml `category`): label, and an accent hue. The hue is the press test's and the
+ * action and atomic drawings'; the cards print each category in a colour plate (screenprint `categoryPlate`), and
+ * the game shows that. Each has an icon of the same name (icons.ts).
  */
 export const CARD_CATEGORIES: Record<string, { hue: number; label: string }> = {
   movement: { hue: 192, label: 'Movement' },

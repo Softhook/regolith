@@ -50,7 +50,7 @@ export interface Kit {
   later(delay: number, b: Burst): void;
   /** The winner's colours, gold and white. */
   palette: Rgb[];
-  /** The smoke's colours, blue to pink-purple (show.ts SMOKE_HUES). */
+  /** The smoke's colours: dust, rust, oxide and amber (show.ts SMOKE). */
   nebulae: Rgb[];
 }
 
@@ -120,7 +120,7 @@ export const SHAPES: Record<Shape, (kit: Kit, b: Burst, k: number) => Afterglow 
     const ring = { gravity: 40, glitter: true, life: rand(1.6, 2) };
     sphere(kit, x, y, 100, 340 * k, (i) => (i % 2 ? GOLD : alt), ring, 0.28, rand(-0.45, 0.45));
   },
-  // Spiral arms winding out from a white core, blue-violet at their tips, seen at a slant.
+  // Spiral arms winding out from a white core, dust-coloured at their tips, seen at a slant.
   galaxy: (kit, { x, y, rgb }, k) => {
     const arms = pick([2, 3]);
     const turn = rand(0, Math.PI);

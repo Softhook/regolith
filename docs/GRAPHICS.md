@@ -11,6 +11,17 @@ twice, so the printed game and the online game can't drift apart.
 Regolith's look was Cubic's space look until the split (2026-10-27): starfields, planets and holographic cards.
 That look is gone; it is in the history if a piece of it is wanted.
 
+**The printed cards and tiles are the master** (2026-11-29). Where the screen and the print disagree, the screen
+changes. The game's chrome is printed matter too, in the cards' screenprint inks (`INKS`, the `:root` of
+[styles.css](../apps/web/src/styles.css)): paper and night paper, key ink and bone, the oxide, ice and dust plates,
+amber. Colours between two are the two overprinted (`color-mix`). Flat fills and hard edges: no glows, gradients
+or shine; what floats sits on a hard offset shadow (`--lift`); a mark on the map gets key-ink edges to read on any
+ground, as the tiles' numbers do. A card category shows on screen in its printed plate (`categoryPlate`), its
+symbol in the card's ink. Two things have no print to follow: the seat colours (the physical pieces) and the cyan
+tap mark (`--mark`, nothing on paper is tapped). The five seats take up most of the colour wheel, so a warning on
+the map is told by its shape, not a hue: an attack target is a reticle, a blocked objective a dashed ring, a lost
+mech a stamp. Only the moving effects (explosions, shots, beams, flashes) still give off light.
+
 ## Where we are today
 
 | Element | How it's drawn | Printed? |
@@ -66,7 +77,8 @@ data/regolith.yaml (cards)   data/maps.yaml
    the ground's in [`regolith/inks.ts`](../packages/art/src/regolith/inks.ts); `icons.ts` the icon set. The game
    imports what it shares with print rather than copying it.
 6. **Art vs. chrome.** Things that only exist on screen (highlights, hover rings, explosions, the 3D dice)
-   stay in `apps/web`. If it could be printed, it lives in `packages/art`.
+   stay in `apps/web`. If it could be printed, it lives in `packages/art`. The chrome takes its colours from the
+   print (`INKS`, `categoryPlate`), never the other way round.
 
 ---
 

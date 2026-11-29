@@ -1,7 +1,8 @@
 import { FANFARE_HITS, fireworkSound } from '../../audio/gameOver';
 import { pick, rand } from '../../random';
 import { RANDOM_SHAPES, SHAPES, programme, sphere, type Burst, type Fire, type Kit, type LaunchOptions, type SparkStyle } from './display';
-import { GOLD, WHITE, glowSprite, lift, nebulaSprite, rgba, tint, toRgb, type Rgb } from './sprites';
+import { INKS } from '@regolith/art';
+import { GOLD, WHITE, glowSprite, hexRgb, lift, nebulaSprite, rgba, tint, toRgb, type Rgb } from './sprites';
 
 // The victory show's engine: it fires what display.ts programmes. Rockets climb and burst into sparks; every
 // burst lights the sky, sends out a shock wave and leaves its smoke glowing as a swirled nebula that drifts and
@@ -57,8 +58,8 @@ const LAUNCHES_FOR = 40;
 const GRAVITY = 140;
 /** Nebula sprites to vary the smoke with. */
 const NEBULAE = 4;
-/** The smoke's hues run from blue to pink-purple. */
-const SMOKE_HUES: [number, number] = [215, 330];
+/** The smoke: Mars's dust, lit by the bursts, in the printed cards' inks. */
+const SMOKE: Rgb[] = [INKS.dust, INKS.rust, INKS.oxide, INKS.amber].map(hexRgb);
 /** The sky can only hold so much smoke: past this, the oldest goes first. */
 const MAX_CLOUDS = 70;
 
@@ -130,8 +131,7 @@ export function startShow(glowCanvas: HTMLCanvasElement, sparkCanvas: HTMLCanvas
   if (!bg || !fg) return () => {};
 
   const player = lift(toRgb(fg, color), 0.2);
-  const [lo, hi] = SMOKE_HUES;
-  const nebulaColours = Array.from({ length: 4 }, (_, i) => toRgb(fg, `hsl(${lo + ((hi - lo) * i) / 3} 80% 58%)`));
+  const nebulaColours = SMOKE;
   const palette: Rgb[] = [player, player, GOLD, WHITE, lift(player, 0.6)];
 
   let w = 0;

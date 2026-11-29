@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { CARD_CATEGORIES, ICONS, cardPalette, atomic } from '@regolith/art';
+import { CARD_CATEGORIES, ICONS, INKS, atomic, categoryPlate } from '@regolith/art';
 import { cardName, card, cardKind } from '@regolith/engine';
 import { useCardImage } from '../art/useCardImages';
 
@@ -39,7 +39,7 @@ export function ActionHex({ size = 20, off = false }: { size?: number; off?: boo
       <g
         transform="translate(5.4 5.4) scale(.55)"
         fill="none"
-        stroke={off ? 'currentColor' : '#0b1020'}
+        stroke={off ? 'currentColor' : INKS.key}
         strokeWidth={3}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -64,13 +64,11 @@ export function AtomicIcon({ size = 16 }: { size?: number }) {
 }
 
 /**
- * Sets `--cat` to a category's accent colour, as printed on a light (permanent) or dark (one-shot) card, and
- * `--cat-ink` to its text colour on that card (on a light card, darker than the accent, to be readable).
+ * Sets `--cat` to a category's colour plate, as its cards print it (ice, oxide or dust), and `--cat-ink` to the ink
+ * its symbol prints in: key on a light (permanent) card's paper, bone on a dark (one-shot) card's night paper.
  */
-export const categoryStyle = (category: string, light: boolean) => {
-  const p = cardPalette(light, CARD_CATEGORIES[category]?.hue ?? CARD_CATEGORIES.action.hue);
-  return { '--cat': p.accent, '--cat-ink': light ? p.accentInk : p.accent } as CSSProperties;
-};
+export const categoryStyle = (category: string, light: boolean) =>
+  ({ '--cat': categoryPlate(category), '--cat-ink': light ? INKS.key : INKS.bone }) as CSSProperties;
 
 export interface CardViewProps {
   id: string;

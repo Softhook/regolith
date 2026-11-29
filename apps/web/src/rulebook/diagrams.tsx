@@ -1,6 +1,7 @@
 import { createContext, useContext, useId, type ReactNode } from 'react';
 import {
   CUBE_PAD,
+  INKS,
   TILE,
   cardBackSvg,
   cubePadCentres,
@@ -112,13 +113,9 @@ const Defs = createContext('mn');
 function DieDefs({ id }: { id: string }) {
   return (
     <defs>
-      <radialGradient id={`${id}-hi`} cx=".28" cy=".22" r=".6">
-        <stop offset="0" stopColor="#fff" stopOpacity=".5" />
-        <stop offset="1" stopColor="#fff" stopOpacity="0" />
-      </radialGradient>
       <linearGradient id={`${id}-dk`} x1="0" y1="0" x2="1" y2="1">
         <stop offset=".3" stopColor="#000" stopOpacity="0" />
-        <stop offset="1" stopColor="#000" stopOpacity=".38" />
+        <stop offset="1" stopColor="#000" stopOpacity=".2" />
       </linearGradient>
     </defs>
   );
@@ -258,17 +255,26 @@ export function Barrier({ at }: { at: At }) {
 /** A pip's position on a -1..1 square, from the 3D dice's 3 × 3 grid so the faces match the game's. */
 const pipAt = (i: number) => [(i % 3) - 1, Math.floor(i / 3) - 1] as const;
 
-/** A die's body centred on (x, y), without its pips (a cube is just this, with the pad's corner), shaded like the game's 3D dice. */
+/** A die's body centred on (x, y), without its pips (a cube is just this, with the pad's corner): a flat face shaded like the game's 3D dice. */
 function DieBody({ x, y, size, face, corner = DIE_CORNER }: { x: number; y: number; size: number; face: string; corner?: number }) {
   const defs = useContext(Defs);
   const h = size / 2;
   const rx = size * corner;
   return (
     <>
-      {[face, `url(#${defs}-dk)`, `url(#${defs}-hi)`].map((fill) => (
+      {[face, `url(#${defs}-dk)`].map((fill) => (
         <rect key={fill} x={x - h} y={y - h} width={size} height={size} rx={rx} fill={fill} />
       ))}
-      <rect x={x - h + 0.5} y={y - h + 0.5} width={size - 1} height={size - 1} rx={rx} fill="none" stroke="rgba(255,255,255,.22)" />
+      <rect
+        x={x - h + 0.5}
+        y={y - h + 0.5}
+        width={size - 1}
+        height={size - 1}
+        rx={rx}
+        fill="none"
+        stroke={INKS.bone}
+        strokeOpacity={0.18}
+      />
     </>
   );
 }

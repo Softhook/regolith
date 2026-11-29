@@ -2,7 +2,6 @@ export { hash, rng, type Rng } from './rng';
 export { dataUrl, document, hslToRgb, type Fragment } from './svg';
 export {
   CARD_CATEGORIES,
-  COMBAT_DICE,
   CUBE_PAD,
   FONTS,
   CUBE_WELL,
@@ -53,18 +52,18 @@ export {
   CARD,
   cardBackSvg,
   cardIllustration,
-  cardPalette,
   cardSvg,
   deckInfo,
   estimateWidth,
   type CardDeck,
   type CardFace,
   type CardOptions,
-  type CardPalette,
   type Measure,
   type MeasuredFont,
 } from './card';
 export { SKY, SP_FONTS } from './screenprint/kit';
+export { INKS } from './screenprint/inks';
+export { categoryPlate } from './screenprint/card';
 export { AID, MIN_TEXT, playerAidSvg, type AidOptions } from './aid';
 export { MAP_SHEET, mapSheetSvg, type MapSheetMark, type MapSheetOptions, type MapSheetTile } from './mapSheet';
 export { PRESS_TEST, pressTestSvg } from './proof';

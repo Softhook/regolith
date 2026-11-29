@@ -1,9 +1,15 @@
 // Colours and the small pictures the fireworks are drawn with: nebula clouds and glows, made once and tinted.
 
+import { INKS } from '@regolith/art';
+
 export type Rgb = [number, number, number];
 
-export const GOLD: Rgb = [255, 200, 100];
-export const WHITE: Rgb = [235, 242, 255];
+/** A `#rrggbb` colour as RGB. */
+export const hexRgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb;
+
+/** The printed cards' amber and bone. */
+export const GOLD: Rgb = hexRgb(INKS.amber);
+export const WHITE: Rgb = hexRgb(INKS.bone);
 
 export const rgba = ([r, g, b]: Rgb, a: number) => `rgba(${r},${g},${b},${a})`;
 
@@ -15,7 +21,7 @@ export function toRgb(ctx: CanvasRenderingContext2D, color: string): Rgb {
   ctx.fillStyle = '#ffffff';
   ctx.fillStyle = color;
   const hex = ctx.fillStyle;
-  if (hex.startsWith('#') && hex.length === 7) return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb;
+  if (hex.startsWith('#') && hex.length === 7) return hexRgb(hex);
   return GOLD;
 }
 

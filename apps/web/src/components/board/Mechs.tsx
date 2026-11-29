@@ -290,7 +290,7 @@ function OddsBadge({ chance, cell, zoomed }: { chance: number; cell: number; zoo
   );
 }
 
-/** Green when the attack is likely to win, red when likely to lose, gold in between (see .mech-odds). */
+/** Green when the attack is likely to win, oxide when likely to lose, amber in between (see .mech-odds). */
 export function oddsTone(chance: number): string {
   return chance >= 0.6 ? 'good' : chance <= 0.4 ? 'bad' : '';
 }

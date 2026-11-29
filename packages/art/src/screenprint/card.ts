@@ -21,7 +21,7 @@ const BLEED = 3;
 const ART_BOTTOM = 42;
 const SAFE = 4.5;
 
-/** Each category's colour plate. */
+/** Each category's colour plate (the game shows a category in it too: categoryPlate). */
 const PLATE: Record<string, string> = {
   movement: INKS.ice,
   research: INKS.ice,
@@ -33,6 +33,9 @@ const PLATE: Record<string, string> = {
   claim: INKS.dust,
   card: INKS.dust,
 };
+
+/** A category's colour plate, as its cards print it (dust for one without a plate of its own). */
+export const categoryPlate = (category: string): string => PLATE[category] ?? INKS.dust;
 
 /**
  * The deck's name on its back, the mech standing on it (at `size` mm per board unit, so each fills the back

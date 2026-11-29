@@ -56,7 +56,7 @@ export function hintFor(game: GameState, sel: Sel): string {
   }
   switch (sel.kind) {
     case 'mech':
-      return 'Click a highlighted space to move, or a red target to attack.';
+      return 'Click a highlighted space to move, or an enemy in the crosshairs to attack.';
     case 'attackFrom':
       return 'Choose a way to attack along, or click the target again for the solid one.';
     case 'salvage': {

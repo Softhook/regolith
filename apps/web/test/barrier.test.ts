@@ -29,9 +29,9 @@ describe('BarrierBubble', () => {
     expect(html).toContain('url(#barrier-b-1-4-caustic)');
   });
 
-  it('omits ground cast shadow when cast is false in space', () => {
+  it('omits the cast shadow when cast is false', () => {
     const html = renderToStaticMarkup(
-      createElement('svg', null, createElement(BarrierBubble, { r: 0, c: 2, x: 50, y: 50, cell: 80, mm: 1, cast: false })),
+      createElement('svg', null, createElement(BarrierBubble, { r: 0, c: 2, x: 50, y: 50, cell: 80, mm: 1, cast: false, world: 'mars' })),
     );
     expect(html).not.toContain('url(#barrier-b-0-2-caustic)');
   });

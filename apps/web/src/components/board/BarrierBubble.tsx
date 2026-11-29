@@ -44,15 +44,6 @@ const WORLD_TINTS: Record<World, Tint> = {
   },
 };
 
-/** Neutral crystal tint for deep-space boards. */
-const SPACE_TINT: Tint = {
-  glass: 'rgba(224, 238, 255, 0.18)',
-  rim: '#bce0ff',
-  caustic: '#e8f4ff',
-  bounce: '#7098c8',
-  fused: 'rgba(18, 24, 34, 0.28)',
-};
-
 /** Deterministic pseudo-random generator so a barrier keeps its subtle organic shape across renders. */
 function seeded(r: number, c: number) {
   let t = (r * 7919 + c * 104729 + 1) >>> 0;
@@ -98,7 +89,7 @@ export interface BarrierBubbleProps {
   cell: number;
   mm: number;
   cast: boolean;
-  world?: World;
+  world: World;
 }
 
 /**
@@ -107,7 +98,7 @@ export interface BarrierBubbleProps {
  */
 export function BarrierBubble({ r, c, x, y, cell, mm, cast, world }: BarrierBubbleProps) {
   const rand = seeded(r, c);
-  const tint = world ? WORLD_TINTS[world] : SPACE_TINT;
+  const tint = WORLD_TINTS[world];
 
   // Slight organic variation in dome radius and highlight angle
   const R = cell * (0.375 + (rand() - 0.5) * 0.015);

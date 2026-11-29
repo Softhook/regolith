@@ -315,7 +315,6 @@ export function GameOver({
         className="modal gameover"
         style={{ '--pc': w.color } as CSSProperties}
       >
-        {!lost && <div className="gameover-burst" />}
         <small>{lost ? 'Defeat' : 'Victory'}</small>
         <h2 id="gameover-title">{w.name} claims the region</h2>
         <p className="modal-sub">
