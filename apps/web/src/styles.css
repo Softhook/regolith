@@ -269,13 +269,24 @@ input, select { font: inherit; }
     radial-gradient(ellipse 30% 20% at 30% 20%, rgb(255 255 255 / .6), rgb(255 255 255 / 0) 100%),
     radial-gradient(circle at 45% 45%, var(--die-color) 40%, color-mix(in srgb, var(--die-color) 60%, black) 100%);
   /* Everything on a die goes by its size, none in px: zooming stretches the map, then redraws it at its new size, and
-     a line of fixed width would thicken with the stretch and snap back. A key-ink edge, then a lit rim inside it: the
-     two together keep a die off any ground, a red die on the oxide ground as well as a white one on a dark panel. */
+     a line of fixed width would thicken with the stretch and snap back. A thin lit rim, its edge catching the light. */
+  box-shadow: inset 0 0 0 calc(var(--die-size) * .031) rgb(255 255 255 / .16);
+  backface-visibility: hidden;
+}
+/* At rest, a key-ink edge and a wider lit rim inside it: the two together keep a die off any ground, a red die on the
+   oxide ground as well as a white one on a dark panel. Not while it turns (.turning, Die3D): on a tumbling cube it
+   outlined every edge in black, where the die should be one solid colour. It fades back in as the die lands; a still
+   face (Die3D) is new as its die lands, so it fades in as it appears. */
+.die3d-face::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   box-shadow:
     inset 0 0 0 calc(var(--die-size) * .032) rgb(20 18 16 / .9),
     inset 0 0 0 calc(var(--die-size) * .062) rgb(255 255 255 / .16);
-  backface-visibility: hidden;
+  transition: opacity .3s;
 }
+.die3d-cube.turning .die3d-face::after { opacity: 0; transition: none; }
+.die3d-face.still::after { animation: die-edge-in .3s; }
+@keyframes die-edge-in { from { opacity: 0; } }
 /* Three planes crossing at the cube's centre: through the corner gaps the die looks solid, not hollow (the page
    behind showed through, black on the dark map). Rounded like the faces: seen face on, a square plane's corners
    showed past the front face's (Safari). */

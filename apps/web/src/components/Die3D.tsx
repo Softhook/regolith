@@ -172,11 +172,20 @@ export const Die3D = memo(function Die3D({
   const setRotation = (duration: number) => {
     const el = cube.current;
     if (!el) return;
+    // Its faces lose their dark edge while it turns (.turning in styles.css). Set on the element, as its planes' turns are.
+    el.classList.add('turning');
     turn(el, `transform ${duration}ms cubic-bezier(.12,.72,.22,1) ${delay}s`, rotation(value));
     clearTimeout(settle.current);
     // Once landed, either the cube goes or it stops easing: its turn holds the die's size (its perspective, --half), so
     // a transition left on would play on every zoom, the die catching up long after the map.
-    settle.current = window.setTimeout(() => (flatten ? setMoving(false) : stillPlanes(el)), delay * 1000 + duration + 50);
+    settle.current = window.setTimeout(
+      () => {
+        el.classList.remove('turning');
+        if (flatten) setMoving(false);
+        else stillPlanes(el);
+      },
+      delay * 1000 + duration + 50,
+    );
   };
 
   const tumble = () => {
@@ -201,7 +210,8 @@ export const Die3D = memo(function Die3D({
       mounted.current = true;
       if (!el) return;
       if (tumbleOnMount) {
-        // Start from a random orientation, then tumble to the value.
+        // Start from a random orientation, already turning, then tumble to the value.
+        el.classList.add('turning');
         turn(el, 'none', `rotateX(${Math.random() * 360}deg) rotateY(${Math.random() * 360}deg)`);
         afterPaint(tumble);
       } else turn(el, 'none', rotation(value));
