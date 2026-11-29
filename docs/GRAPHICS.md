@@ -18,7 +18,9 @@ amber. Colours between two are the two overprinted (`color-mix`). Flat fills and
 or shine; what floats sits on a soft shadow cast down and to the right, away from the tiles' light (`--lift`); a mark on the map gets key-ink edges to read on any
 ground, as the tiles' numbers do. A card category shows on screen in its printed plate (`categoryPlate`), its
 symbol in the card's ink. Two things have no print to follow: the seat colours (the physical pieces) and the cyan
-tap mark (`--mark`, nothing on paper is tapped). The five seats take up most of the colour wheel, so a warning on
+tap mark (`--mark`, nothing on paper is tapped). The dice are physical pieces too, so on screen they look like
+them: translucent resin with a glint at the upper left, a key-ink edge and a lit rim to stand off any
+ground (`.die3d-face`), the one thing on screen with shine. The five seats take up most of the colour wheel, so a warning on
 the map is told by its shape, not a hue: an attack target is a reticle, a blocked objective a dashed ring, a lost
 mech a stamp. Only the moving effects (explosions, shots, beams, flashes) still give off light.
 

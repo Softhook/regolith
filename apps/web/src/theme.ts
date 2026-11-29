@@ -19,8 +19,5 @@ export const PIP = INKS.key;
 /** How round a die's corners are, for its width (.die3d-face), a cube's top and any picture of one. */
 export const DIE_CORNER = 0.16;
 
-/** The two combat dice: black for the attacker, white for the defender, in the printed die's key, bone and oxide. */
-export const COMBAT_DICE = {
-  attacker: { color: INKS.key, pip: INKS.oxide },
-  defender: { color: INKS.bone, pip: INKS.key },
-} as const;
+/** The combat die, the attacker's and the defender's alike: white, bone with key-ink pips. */
+export const COMBAT_DIE = { color: INKS.bone, pip: INKS.key } as const;

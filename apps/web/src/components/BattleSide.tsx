@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { mechOf, type CombatOutcome, type CombatPending, type CombatRole, type GameState } from '@regolith/engine';
-import { COMBAT_DICE } from '../theme';
+import { COMBAT_DIE } from '../theme';
 import { Die3D } from './Die3D';
 
 /**
@@ -47,8 +47,8 @@ export function BattleSide({
           <Die3D
             value={total.roll}
             size={dieSize}
-            color={COMBAT_DICE[role].color}
-            pip={COMBAT_DICE[role].pip}
+            color={COMBAT_DIE.color}
+            pip={COMBAT_DIE.pip}
             tumbleOnMount
             delay={role === 'attacker' ? 0 : 0.12}
             sound={sound && role === 'attacker'}

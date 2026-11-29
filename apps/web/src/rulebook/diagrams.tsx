@@ -17,7 +17,7 @@ import {
 import { BarrierBubble } from '../components/board/BarrierBubble';
 import { CubeWells, ObjectiveMark } from '../components/board/ObjectiveMarkings';
 import { PIPS } from '../components/Die3D';
-import { COMBAT_DICE, DIE_CORNER, PIP, PLAYER_COLORS } from '../theme';
+import { COMBAT_DIE, DIE_CORNER, PIP, PLAYER_COLORS } from '../theme';
 
 /**
  * Building blocks for the manual's diagrams, drawn with the game's own artwork: real hex tiles on a world's
@@ -44,15 +44,15 @@ const WORLD: World = 'mars';
 
 export type At = readonly [r: number, c: number];
 export type Who = 'you' | 'foe';
-/** Mech colours, plus the attack (black) and defence (white) combat dice. */
+/** Mech colours, plus the combat die as the attacker's and as the defender's (the same white die; its label differs). */
 export type DieKind = Who | 'atk' | 'def';
 
-/** The game's own colours (theme.ts): the first two player colours and the combat dice. */
+/** The game's own colours (theme.ts): the first two player colours and the combat die. */
 const COLOURS: Record<DieKind, { face: string; pip: string }> = {
   you: { face: PLAYER_COLORS[0], pip: PIP },
   foe: { face: PLAYER_COLORS[1], pip: PIP },
-  atk: { face: COMBAT_DICE.attacker.color, pip: COMBAT_DICE.attacker.pip },
-  def: { face: COMBAT_DICE.defender.color, pip: COMBAT_DICE.defender.pip },
+  atk: { face: COMBAT_DIE.color, pip: COMBAT_DIE.pip },
+  def: { face: COMBAT_DIE.color, pip: COMBAT_DIE.pip },
 };
 
 /** A space's middle, in SVG units. */

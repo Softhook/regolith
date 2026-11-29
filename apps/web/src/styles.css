@@ -1,6 +1,7 @@
 /* The printed cards and tiles are the master: the screen is printed matter too, in their screenprint inks
    (@regolith/art INKS), flat and hard-edged: no glows, gradients or shine, and what floats sits on a soft shadow,
-   cast down and to the right as the tiles' light falls from the upper left. The chrome takes no hue of its own (bone and paper are its accent), so colour on screen means a
+   cast down and to the right as the tiles' light falls from the upper left. The dice are the exception: physical
+   pieces, not print, they look like translucent resin (.die3d-face). The chrome takes no hue of its own (bone and paper are its accent), so colour on screen means a
    player, a card's plate, or the map's tap mark. The five seat colours take up most of the colour wheel, so a
    warning is told by its shape (a reticle, dashes, a stamp), not by a hue of its own. */
 :root {
@@ -261,13 +262,18 @@ input, select { font: inherit; }
   position: absolute;
   inset: 0;
   border-radius: 16%;
-  /* A plain face, as the printed dice: its colour, shaded a little towards the corner away from the light, no shine. */
-  background: linear-gradient(145deg, var(--die-color), color-mix(in srgb, var(--die-color) 80%, black));
+  /* Not printed matter: a die is a physical piece, so it looks like one, translucent resin in its seat's colour. A
+     glint where the tiles' light (upper left) strikes it, and the colour deepening towards the edges, where the resin
+     is thickest. No white elsewhere, so the colour stays full. */
+  background:
+    radial-gradient(ellipse 30% 20% at 30% 20%, rgb(255 255 255 / .6), rgb(255 255 255 / 0) 100%),
+    radial-gradient(circle at 45% 45%, var(--die-color) 40%, color-mix(in srgb, var(--die-color) 60%, black) 100%);
   /* Everything on a die goes by its size, none in px: zooming stretches the map, then redraws it at its new size, and
-     a line of fixed width would thicken with the stretch and snap back. The edge keeps a dark die off a dark panel. */
+     a line of fixed width would thicken with the stretch and snap back. A key-ink edge, then a lit rim inside it: the
+     two together keep a die off any ground, a red die on the oxide ground as well as a white one on a dark panel. */
   box-shadow:
-    inset 0 0 0 calc(var(--die-size) * .031) rgb(var(--accent-rgb) / .18),
-    inset 0 calc(var(--die-size) * -0.06) calc(var(--die-size) * 0.12) rgba(0,0,0,.28);
+    inset 0 0 0 calc(var(--die-size) * .032) rgb(20 18 16 / .9),
+    inset 0 0 0 calc(var(--die-size) * .062) rgb(255 255 255 / .16);
   backface-visibility: hidden;
 }
 /* Three planes crossing at the cube's centre: through the corner gaps the die looks solid, not hollow (the page
@@ -284,7 +290,12 @@ input, select { font: inherit; }
   display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 12px;
 }
 .pip { border-radius: 50%; margin: 17%; }
-.pip.on { background: var(--die-pip); }
+/* Drilled into the resin and inked: lit at the top left, shaded inside its upper edge, a lit lip below. In px of the
+   pips' 100 px box, which is scaled to the die. */
+.pip.on {
+  background: radial-gradient(circle at 38% 32%, color-mix(in srgb, var(--die-pip) 80%, white), var(--die-pip) 72%);
+  box-shadow: inset 0 3px 3px rgb(0 0 0 / .55), 0 1.5px 0 rgb(255 255 255 / .35);
+}
 
 /* ------------------------------------------------------------------ board */
 
