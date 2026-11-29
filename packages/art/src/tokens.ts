@@ -74,9 +74,6 @@ export const COMBAT_DICE = {
   defender: { color: '#f4f6fb', pip: '#14192b' },
 } as const;
 
-/** Player hues for mechs in the card illustrations, close to the game's default player colours (Lobby). */
-export const PLAYER_HUES = [208, 3, 43, 93, 259];
-
 /**
  * Card categories (data/cards.yaml `category`): accent hue and label, in the game and in print. Hues are
  * far apart so cards sort by colour at a glance. Each has an icon of the same name (icons.ts).

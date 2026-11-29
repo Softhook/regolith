@@ -10,6 +10,7 @@ import {
   type GameState,
 } from '@regolith/engine';
 import type { Sel } from './controller';
+import { answeredElsewhere } from './decisions';
 
 /** The carrying mech's name in this game's rules, as a common noun: "behemoth". */
 const carrier = (game: GameState, id: string) => mechOf(game, die(game, id).value).name.toLowerCase();
@@ -48,6 +49,8 @@ export function hintFor(game: GameState, sel: Sel): string {
       case 'advance':
         return `Victory! Advance your ${mechOf(game, die(game, head.die).value).name} into the destroyed mech’s space, or hold your position.`;
       default:
+        // A decision answered in a dialog says what to do there.
+        answeredElsewhere(['board', 'market'], head.kind);
         return '';
     }
   }

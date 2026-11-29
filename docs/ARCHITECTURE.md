@@ -64,6 +64,7 @@ In [`apps/web/src/game`](../apps/web/src/game):
 | `strike.ts`, `cast.ts`, `useTransient.ts` | Mechs destroyed by a step, which card a step is the doing of, and transient step effects |
 | `review.ts`, `past.ts` | Looking back at earlier positions from the log |
 | `controller.ts` | The human's selection (`Sel`) and what a click on a die, space or objective does |
+| `decisions.ts` | Where a human answers each decision (a dialog, the board, the market, the battle screen), checked by the compiler |
 | `highlights.ts` | `highlightsFor()`: what the board lights up, derived from the legal actions |
 | `hints.ts` | The one-line hint for the current decision or selection |
 | `legal.ts` | The legal actions indexed by type, for buttons and highlights |
@@ -117,7 +118,9 @@ can use it, and to `bruteForce` in `consistency.test.ts` so the cross-check cove
 **Add a decision.** Add it to `Pending`, push it where the rule triggers, handle its answer action,
 and add its candidates to `DECISION_CANDIDATES` (`legal.ts`) and every answer worth trying to
 `DECISION_BRUTE_FORCE` (`test/decisions.ts`); the compiler asks for both. If it can have no legal answer, add an
-`AUTO_RESOLVE` entry in `turn.ts`.
+`AUTO_RESOLVE` entry in `turn.ts`. Then say where a human answers it in `ANSWERED_IN` (web `game/decisions.ts`): a
+dialog, the board, the market or the battle screen. The compiler asks for that too, and then for its case in the
+dialogs (`Overlays.tsx`), or in `highlightsFor` and `hintFor`.
 
 **Add a Tactic.** Add the card to `data/regolith.yaml`, its effect to `TACTIC_EFFECT_IDS` in `effects.ts`,
 then its implementation to `TACTIC_EFFECTS` in `cards.ts` (the compiler asks for it). It joins the deck

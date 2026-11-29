@@ -59,8 +59,7 @@ function showSkill(s: GameState, before: number, player: PlayerId, id: string) {
   const entry = s.log.find((e) => e.id > before && e.player === player && !e.card && e.event !== 'takeOver');
   if (entry) entry.card = id;
   else {
-    log(s, `${name(s, player)} uses ${card(id).name}.`, player);
-    s.log[s.log.length - 1].card = id;
+    log(s, `${name(s, player)} uses ${card(id).name}.`, player).card = id;
   }
 }
 

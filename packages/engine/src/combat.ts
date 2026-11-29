@@ -177,8 +177,7 @@ export const combatHandlers = {
       // A stolen Stolen Flag works at once, even if a Signal Jammer player had disabled it (RULES.md ruling 3).
       const [stolen] = victimPl.skills.splice(idx, 1);
       winnerPl.skills.push({ id: stolen.id, active: true });
-      log(s, `${winnerPl.name} takes ${cardName('stolen-flag')} from ${victimPl.name}!`, head.player, 'cardTaken');
-      s.log[s.log.length - 1].card = stolen.id;
+      log(s, `${winnerPl.name} takes ${cardName('stolen-flag')} from ${victimPl.name}!`, head.player, 'cardTaken').card = stolen.id;
       if (winnerPl.skills.length > skillLimit(s, head.player)) {
         s.pending.unshift({ kind: 'discardSkill', player: head.player, reason: 'limit', cannotDiscard: stolen.id });
       }

@@ -1,4 +1,4 @@
-import { effectOf } from '@regolith/engine';
+import { effectOf, type SkillEffect, type TacticEffect } from '@regolith/engine';
 
 /**
  * What holding each card is worth, in cube points, for the evaluation. A skill only takes effect
@@ -11,6 +11,7 @@ import { effectOf } from '@regolith/engine';
  */
 const SKILL = 110;
 
+/** Keyed by effect, checked against the engine's list: a card renamed there is a compile error here, not a flat value. */
 const SKILL_WIN_RATE: Record<string, number> = {
   advance: 88.5,
   'unstable-reactor': 86.5,
@@ -44,7 +45,7 @@ const SKILL_WIN_RATE: Record<string, number> = {
   'rush-research': 50.5,
   'arms-deal': 47.5,
   remodel: 44.5,
-};
+} satisfies Partial<Record<SkillEffect, number>>;
 /** The mean of the table above: skills at the mean keep the flat value. */
 const MEAN_WIN_RATE = 65;
 
@@ -69,7 +70,7 @@ const TACTIC_VALUE: Record<string, number> = {
   'kinetic-shunt': 50,
   'kill-zone': 45,
   invasion: 40,
-};
+} satisfies Partial<Record<TacticEffect, number>>;
 
 export function storedTacticValue(id: string): number {
   return TACTIC_VALUE[effectOf(id)] ?? STORED_TACTIC;

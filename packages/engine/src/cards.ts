@@ -146,8 +146,7 @@ function gainCard(s: GameState, p: PlayerId, id: string) {
   const pl = s.players[p];
   if (cardKind(id) === 'skill') {
     pl.skills.push({ id, active: false });
-    log(s, `${pl.name} takes the ${def.name} skill.`, p, 'cardTaken');
-    s.log[s.log.length - 1].card = id;
+    log(s, `${pl.name} takes the ${def.name} skill.`, p, 'cardTaken').card = id;
     if (pl.skills.length > skillLimit(s, p)) s.pending.unshift({ kind: 'discardSkill', player: p, reason: 'limit' });
     // Resolved before any discard, so a Tactic stored now is lost if Strategic Plan itself is then discarded.
     if (ruleOf(id).storeTactics) s.pending.unshift({ kind: 'strategicPlanTactic', player: p });
@@ -158,8 +157,7 @@ function gainCard(s: GameState, p: PlayerId, id: string) {
 
 /** A Tactic is discarded and its effect resolves. */
 function playTactic(s: GameState, p: PlayerId, id: string, message: string) {
-  log(s, message, p, 'cardPlayed');
-  s.log[s.log.length - 1].card = id;
+  log(s, message, p, 'cardPlayed').card = id;
   s.market.tacticDiscard.push(id);
   const effect = TACTIC_EFFECTS[effectOf(id) as TacticEffect] as TacticEffectFn | undefined;
   if (!effect) throw new Error(`Unhandled tactic ${id}`);
@@ -172,8 +170,7 @@ function takeOrStore(s: GameState, p: PlayerId, id: string, store: boolean | und
   const pl = s.players[p];
   tally(s, p, 'cardsTaken');
   (pl.storedTactics ??= []).push(id);
-  log(s, `${pl.name} stores ${card(id).name} (${cardName('strategic-plan')}).`, p, 'cardTaken');
-  s.log[s.log.length - 1].card = id;
+  log(s, `${pl.name} stores ${card(id).name} (${cardName('strategic-plan')}).`, p, 'cardTaken').card = id;
 }
 
 /** Moves a player's remaining picks to the Forced March turn's card phase. */

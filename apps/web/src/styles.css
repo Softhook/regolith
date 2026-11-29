@@ -1860,18 +1860,14 @@ svg.zones polygon {
 .segmented.small button { padding: 4px 10px; font-size: 12px; }
 .narrow-only { display: none; }
 @media (max-width: 480px) { .wide-only { display: none; } .narrow-only { display: inline; } }
-/* A choice that doesn't fit beside its label goes under it, and shrinks to the card rather than running off it
-   (the four rule sets on a 320px phone). */
+/* A choice that doesn't fit beside its label goes under it, and shrinks to the card rather than running off it. */
 .field { flex-wrap: wrap; row-gap: 6px; }
 .field > [role=group] { margin-left: auto; max-width: 100%; }
 .field .segmented { max-width: 100%; }
 .field .segmented button { white-space: nowrap; }
-/* The four rule sets' full names, across a phone: tighter from 480px, smaller type too on a 320px one. */
-@media (max-width: 480px) { .field .rules-picker button { padding-inline: 9px; } }
 @media (max-width: 380px) {
   .lobby-card { padding: 18px 14px; }
   .field .segmented button { padding-inline: 8px; }
-  .field .rules-picker button { padding-inline: 6px; font-size: 12px; }
 }
 .seats { display: flex; flex-direction: column; gap: 8px; }
 .seat { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid color-mix(in srgb, var(--pc) 25%, transparent); }

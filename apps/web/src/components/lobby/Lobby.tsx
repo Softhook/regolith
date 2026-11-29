@@ -171,7 +171,7 @@ export function Lobby({
           </Field>
 
           <Field label="Rules" hint={RULESETS[mode].summary}>
-            <Segmented className="rules-picker" options={MODES.map((m) => [m.id, m.name] as const)} value={mode} onPick={chooseMode} />
+            <Segmented options={MODES.map((m) => [m.id, m.name] as const)} value={mode} onPick={chooseMode} />
           </Field>
 
           <Field label="Players">

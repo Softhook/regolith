@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { CARD_CATEGORIES } from '@regolith/art';
 import { cardName, mechOf, card, die, rulesOf, salvageYard, type GameState } from '@regolith/engine';
+import { answeredElsewhere } from '../game/decisions';
 import { SHORT, useMediaQuery } from '../game/useMediaQuery';
 import type { Dispatch } from '../game/useGame';
 import { useWarmCardImages } from '../art/useCardImages';
@@ -12,7 +13,7 @@ import { cubeCount } from './board/EffectBox';
 import { AiTag } from './PlayerList';
 import { Fireworks } from './fireworks/Fireworks';
 
-/** Modal decisions for human players. Board-based decisions are handled by highlights instead. */
+/** Modal decisions for human players: those answered in a `dialog` (game/decisions.ts). */
 export function DecisionOverlay({ game, dispatch, human }: { game: GameState; dispatch: Dispatch; human: boolean }) {
   const head = game.pending[0];
   if (!head || !human) return null;
@@ -166,6 +167,7 @@ export function DecisionOverlay({ game, dispatch, human }: { game: GameState; di
       );
     }
     default:
+      answeredElsewhere(['dialog'], head.kind);
       return null;
   }
 }

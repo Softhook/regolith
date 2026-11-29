@@ -67,7 +67,7 @@ rules. They are the starting point if Regolith ever tries asymmetric sides (PROT
 | 4 | Green (`#84b25a`) | **Austral Collective** | Farm settlements in the deep Hellas basin: the most people and the thirstiest crops. | Water, before the next harvest fails |
 | 5 | Purple (`#9c86c9`) | **Bharat Concord** | Dome-city clans from the Tharsis shadow, who trade in dyes, medicine and long memory. | To be counted among the founders, not after them |
 
-The colours are `PLAYER_COLORS` in [theme.ts](../../apps/web/src/theme.ts) (and `PLAYER_HUES` in the art package), the same in every mode. The sides are not in the game yet: players still name their own seats.
+The colours are `PLAYER_COLORS` in [theme.ts](../../apps/web/src/theme.ts), the same in every mode. The sides are not in the game yet: players still name their own seats.
 
 ## The six mechs
 

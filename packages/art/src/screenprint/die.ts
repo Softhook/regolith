@@ -40,10 +40,6 @@ export function mechDie(value: number, cx: number, cy: number, size: number, por
   };
 }
 
-/** A mech die alone, as an SVG document `size` mm square. */
-export const mechDieSvg = (value: number, size = 20): string =>
-  document(mechDie(value, size / 2, size / 2, size), { x: 0, y: 0, w: size, h: size });
-
 /** How a mech stands in a battle: squared up to strike (`ready`), braced to shoot (`aim`, the Sniper's), or knocked back, beaten (`struck`). */
 export type FighterStance = 'ready' | 'aim' | 'struck';
 

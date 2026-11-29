@@ -26,31 +26,13 @@ import {
   type GameState,
 } from '../src';
 import { CAPACITY } from '../src/board';
-import { finishSetup, players, quickStart } from './helpers';
+import { finishSetup, focused, players, quickStart } from './helpers';
 
 const BASE = quickStart(2, 1, 'basic');
 
-/**
- * A focused position: player 0 to act with 3 fresh actions, only the listed mechs on the map
- * (everything else in the salvage yard, reserves untouched) and only the listed cubes placed.
- */
-function scenario(dice: Record<string, [number, number, number]>, cubes: Record<number, number[]> = { 2: [0], 6: [1] }): GameState {
-  const s = structuredClone(BASE);
-  for (const d of s.dice) if (d.loc.zone === 'board') d.loc = { zone: 'salvageYard' };
-  for (const [id, [r, c, value]] of Object.entries(dice)) {
-    const d = s.dice.find((x) => x.id === id)!;
-    d.loc = { zone: 'board', r, c };
-    d.value = value;
-  }
-  for (const p of s.board.objectives) p.cubes = [...(cubes[p.id] ?? [])];
-  for (const p of s.players) {
-    p.cubesLeft = 5 - s.board.objectives.reduce((a, pl) => a + pl.cubes.filter((x) => x === p.id).length, 0);
-    p.power = 1;
-  }
-  s.turn = { ...s.turn, player: 0, phase: 'actions', actionsLeft: 3, moved: {}, abilityUsed: {}, seen: {}, claims: 0, oncePerTurn: [] };
-  for (const d of s.dice) s.turn.seen[d.id] = [d.value];
-  return s;
-}
+/** A focused position (`focused`) with only the listed cubes placed: by default one each, on the 7 and the 10. */
+const scenario = (dice: Record<string, [number, number, number]>, cubes: Record<number, number[]> = { 2: [0], 6: [1] }) =>
+  focused(BASE, dice, { cubes });
 
 const at = (s: GameState, id: string) => s.dice.find((d) => d.id === id)!;
 const loc = (s: GameState, id: string) => at(s, id).loc;

@@ -9,31 +9,16 @@
  *    id5 (5,7) 7    id6 (9,2) 7   id7 (8,5) 7   id8 (11,3) 7*
  */
 import { describe, expect, it } from 'vitest';
-import { checkInvariants, type GameState } from '@regolith/engine';
-import { playAiGame, quickStart, seededRandom } from '../../engine/test/helpers';
+import { checkInvariants } from '@regolith/engine';
+import { focused, playAiGame, quickStart, seededRandom } from '../../engine/test/helpers';
 import { chooseAction, type AiLevel } from '../src';
 import { playTurn } from './helpers';
 
 const BASE = quickStart(2, 1, 'basic');
 
-/** Player 0 to act with 3 fresh actions; only the listed mechs on the map and cubes placed. */
-function scenario(dice: Record<string, [number, number, number]>, cubes: Record<number, number[]> = { 2: [0], 6: [1] }): GameState {
-  const s = structuredClone(BASE);
-  for (const d of s.dice) if (d.loc.zone === 'board') d.loc = { zone: 'salvageYard' };
-  for (const [id, [r, c, value]] of Object.entries(dice)) {
-    const d = s.dice.find((x) => x.id === id)!;
-    d.loc = { zone: 'board', r, c };
-    d.value = value;
-  }
-  for (const p of s.board.objectives) p.cubes = [...(cubes[p.id] ?? [])];
-  for (const p of s.players) {
-    p.cubesLeft = 5 - s.board.objectives.reduce((a, pl) => a + pl.cubes.filter((x) => x === p.id).length, 0);
-    p.power = 1;
-  }
-  s.turn = { ...s.turn, player: 0, phase: 'actions', actionsLeft: 3, moved: {}, abilityUsed: {}, seen: {}, claims: 0, oncePerTurn: [] };
-  for (const d of s.dice) s.turn.seen[d.id] = [d.value];
-  return s;
-}
+/** A focused position (`focused`) with only the listed cubes placed. */
+const scenario = (dice: Record<string, [number, number, number]>, cubes: Record<number, number[]> = { 2: [0], 6: [1] }) =>
+  focused(BASE, dice, { cubes });
 
 const LEVELS: AiLevel[] = [1, 2, 3, 4, 5];
 

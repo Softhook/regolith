@@ -43,8 +43,7 @@ function startTurn(s: GameState, player: PlayerId, actions: number, bonus: boole
     return s.board.cells[c.r][c.c].artefact;
   }).length;
   if (onArtefact) gainResearch(s, player, onArtefact);
-  log(s, bonus ? `${pl.name} takes a bonus turn.` : `${pl.name}'s turn.`, player);
-  s.log[s.log.length - 1].turn = true;
+  log(s, bonus ? `${pl.name} takes a bonus turn.` : `${pl.name}'s turn.`, player).turn = true;
 }
 
 /** Lowest mech total goes first (ties: random); then everyone picks a starting objective in turn order. */

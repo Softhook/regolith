@@ -1,6 +1,18 @@
-/** Shared test helpers: players, a finished setup, and seeded AI-vs-AI games. */
+/** Shared test helpers: players, a finished setup, focused positions, and seeded AI-vs-AI games. */
 import { chooseAction, chooseCombatResponse, type AiLevel } from '../../ai/src';
-import { DEFAULT_MODE, actor, apply, createGame, legalActions, type Action, type GameMode, type GameState } from '../src';
+import {
+  DEFAULT_MODE,
+  actor,
+  apply,
+  createGame,
+  legalActions,
+  type Action,
+  type Cell,
+  type GameMode,
+  type GameState,
+  type PlayerId,
+} from '../src';
+import { emptyTurn } from '../src/core';
 
 export const players = (n: number) => Array.from({ length: n }, (_, i) => ({ name: `P${i}`, color: '#fff', ai: true }));
 
@@ -26,6 +38,35 @@ export function arrange(s: GameState, placements: Record<string, [number, number
     t.turn.seen[id] = [value];
   }
   return t;
+}
+
+/** Where `focused` puts a mech: at [row, col, value], or at [cell, value]. */
+type Placement = [r: number, c: number, value: number] | [cell: Cell, value: number];
+
+const cubesOf = (s: GameState, p: PlayerId) => s.board.objectives.reduce((n, o) => n + o.cubes.filter((x) => x === p).length, 0);
+
+/**
+ * A focused position from `base`: player 0 to act, in a fresh turn of 3 actions, with only the listed mechs on the
+ * map (everything else in the salvage yard, reserves untouched). `cubes` replaces every cube on the map (objective
+ * id → owners) and puts Power back to 1; `skills` are player 0's, active, and nobody else holds any.
+ */
+export function focused(
+  base: GameState,
+  dice: Record<string, Placement>,
+  { cubes, skills }: { cubes?: Record<number, PlayerId[]>; skills?: string[] } = {},
+): GameState {
+  const s = arrange(base, Object.fromEntries(Object.entries(dice).map(([id, p]) => [id, p.length === 3 ? p : [p[0].r, p[0].c, p[1]]])));
+  s.turn = { ...emptyTurn(0, s.turn.number), actionsLeft: 3 };
+  for (const d of s.dice) s.turn.seen[d.id] = [d.value];
+  if (cubes) {
+    for (const o of s.board.objectives) o.cubes = [...(cubes[o.id] ?? [])];
+    for (const pl of s.players) {
+      pl.cubesLeft = base.players[pl.id].cubesLeft + cubesOf(base, pl.id) - cubesOf(s, pl.id);
+      pl.power = 1;
+    }
+  }
+  if (skills) for (const pl of s.players) pl.skills = pl.id === 0 ? skills.map((id) => ({ id, active: true })) : [];
+  return s;
 }
 
 /** Resolves the battle waiting in `s`, with the attacker's die rolling `attacker` and the defender's `defender`. */

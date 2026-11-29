@@ -28,9 +28,8 @@ import {
   spaces,
   tileCentres,
   type Cell,
-  type GameState,
 } from '../src';
-import { playAiGame, players, quickStart } from './helpers';
+import { focused, playAiGame, players, quickStart } from './helpers';
 
 // The basic maps on hex tiles.
 const HEX_MAPS = MAPS.filter((m) => m.group === 'hex');
@@ -40,19 +39,8 @@ const BASE = quickStart(2, 1, 'basic', 'lagado-planitia');
 /** Lagado Planitia (hex)'s middle objective, the 8: every other tile is next to it but the two starts. */
 const CENTRE = BASE.board.objectives.find((p) => p.number === 8)!;
 
-/** Player 0 to act with 3 fresh actions, only the listed mechs on the map, at [cell, value]. */
-function scenario(dice: Record<string, [Cell, number]>): GameState {
-  const s = structuredClone(BASE);
-  for (const d of s.dice) if (d.loc.zone === 'board') d.loc = { zone: 'salvageYard' };
-  for (const [id, [cell, value]] of Object.entries(dice)) {
-    const d = s.dice.find((x) => x.id === id)!;
-    d.loc = { zone: 'board', ...cell };
-    d.value = value;
-  }
-  s.turn = { ...s.turn, player: 0, phase: 'actions', actionsLeft: 3, moved: {}, abilityUsed: {}, seen: {}, claims: 0, oncePerTurn: [] };
-  for (const d of s.dice) s.turn.seen[d.id] = [d.value];
-  return s;
-}
+/** A focused position (`focused`), mechs at [cell, value]. */
+const scenario = (dice: Record<string, [Cell, number]>) => focused(BASE, dice);
 
 describe('hex maps', () => {
   it('read a tile token: a number and a start, a blank, and nothing else', () => {

@@ -52,7 +52,7 @@ import { REGOLITH_DECKS } from '../src/rulesets';
 import { barrier as barrierAbility, barrierTargets } from '../src/abilities/barrier';
 import { picket } from '../src/abilities/picket';
 import { shoot as shootAbility, shootTargets } from '../src/abilities/shoot';
-import { arrange, quickStart } from './helpers';
+import { arrange, focused, quickStart } from './helpers';
 import { toRow } from './audit';
 
 /** Regolith on Lagado Planitia (hex); `open`, on Arcadia Planitia, whose blank tiles are next to no objective. */
@@ -61,20 +61,9 @@ const BASE: Record<'regolith' | 'open', GameState> = {
   open: quickStart(2, 1, 'regolith', 'arcadia-planitia'),
 };
 
-/** Player 0 to act with 3 fresh actions, only the listed mechs on the map, and the given skills. */
-function scenario(dice: Record<string, [number, number, number]>, skills: string[] = [], map: keyof typeof BASE = 'regolith'): GameState {
-  const s = structuredClone(BASE[map]);
-  for (const d of s.dice) if (d.loc.zone === 'board') d.loc = { zone: 'salvageYard' };
-  for (const [id, [r, c, value]] of Object.entries(dice)) {
-    const d = s.dice.find((x) => x.id === id)!;
-    d.loc = { zone: 'board', r, c };
-    d.value = value;
-  }
-  for (const p of s.players) p.skills = p.id === 0 ? skills.map((id) => ({ id, active: true })) : [];
-  s.turn = { ...s.turn, player: 0, phase: 'actions', actionsLeft: 3, moved: {}, abilityUsed: {}, seen: {}, claims: 0, oncePerTurn: [] };
-  for (const d of s.dice) s.turn.seen[d.id] = [d.value];
-  return s;
-}
+/** A focused position (`focused`) on one of the maps above, where player 0 holds only the given skills. */
+const scenario = (dice: Record<string, [number, number, number]>, skills: string[] = [], map: keyof typeof BASE = 'regolith') =>
+  focused(BASE[map], dice, { skills });
 
 const at = (s: GameState, id: string) => s.dice.find((d) => d.id === id)!;
 const farthest = (s: GameState, id: string) => Math.max(...[...moveOptions(s, id).moves.values()].map((m) => m.steps));

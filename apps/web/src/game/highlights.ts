@@ -12,6 +12,7 @@ import {
   type GameState,
 } from '@regolith/engine';
 import type { Sel } from './controller';
+import { answeredElsewhere } from './decisions';
 import type { Legal } from './legal';
 
 type CellTone = 'move' | 'drop' | 'tunnel' | 'setDown' | 'launch' | 'barrier';
@@ -100,6 +101,8 @@ export function highlightsFor(game: GameState, sel: Sel, legal: Legal, actionPha
             'drop',
           );
         break;
+      default:
+        answeredElsewhere(['board'], head.kind);
     }
     return h;
   }

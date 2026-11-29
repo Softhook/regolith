@@ -4,7 +4,6 @@ export {
   CARD_CATEGORIES,
   COMBAT_DICE,
   CUBE_PAD,
-  PLAYER_HUES,
   FONTS,
   CUBE_WELL,
   HEX_EDGE,
@@ -70,4 +69,4 @@ export { AID, MIN_TEXT, playerAidSvg, type AidOptions } from './aid';
 export { MAP_SHEET, mapSheetSvg, type MapSheetMark, type MapSheetOptions, type MapSheetTile } from './mapSheet';
 export { PRESS_TEST, pressTestSvg } from './proof';
 export { atomic } from './kit/effects';
-export { fighterMuzzle, mechDie, mechDieSvg, mechFighterSvg, type FighterStance } from './screenprint/die';
+export { fighterMuzzle, mechDie, mechFighterSvg, type FighterStance } from './screenprint/die';

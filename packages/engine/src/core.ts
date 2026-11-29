@@ -45,12 +45,14 @@ export function fail(msg: string): never {
   throw new RuleError(msg);
 }
 
-export function log(s: GameState, text: string, player?: PlayerId, event?: LogEvent, objectives?: number[]) {
+/** Logs an entry, and returns it for what it names beyond its text (the card it is about, say). */
+export function log(s: GameState, text: string, player?: PlayerId, event?: LogEvent, objectives?: number[]): LogEntry {
   const entry: LogEntry = { id: ++s.logCounter, text, player };
   if (event) entry.event = event;
   if (objectives) entry.objectives = objectives;
   s.log.push(entry);
   if (s.log.length > LOG_LIMIT) s.log.splice(0, s.log.length - LOG_LIMIT);
+  return entry;
 }
 
 /** Adds to one of a player's game stats. */
@@ -277,8 +279,7 @@ function logBonus(s: GameState, p: PlayerId, id: string, b: Gains) {
     parts.push(`${n} ${what}${k === 'actions' && n > 1 ? 's' : ''}`);
   }
   if (!parts.length) return;
-  log(s, `${name(s, p)} gains ${parts.join(' and ')} (${card(id).name}).`, p);
-  Object.assign(s.log[s.log.length - 1], { card: id, gains });
+  Object.assign(log(s, `${name(s, p)} gains ${parts.join(' and ')} (${card(id).name}).`, p), { card: id, gains });
 }
 
 /**
