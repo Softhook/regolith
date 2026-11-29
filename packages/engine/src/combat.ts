@@ -160,7 +160,7 @@ export const combatHandlers = {
     } else if (!ownTurn) {
       // In the action phase the active player's cube counts in turn.claims; another player's
       // is remembered for this turn's card phase (see endTurn).
-      (s.turn.offTurnCubes ??= []).push(head.player);
+      s.turn.offTurnCubes.push(head.player);
     }
   },
   stolenFlag(s, a) {

@@ -54,8 +54,8 @@ const put = (l: number, x: number, text: string) => {
   for (let i = 0; i < text.length; i++) row[x + i] = text[i];
   lines.set(l, row);
 };
-const tunnel = [...s.tunnels, ...(s.wormhole ?? [])].map((g) => `${g.r},${g.c}`);
-const wall = (s.barriers ?? []).map((b) => `${b.r},${b.c}`);
+const tunnel = [...s.tunnels, ...s.wormhole].map((g) => `${g.r},${g.c}`);
+const wall = s.barriers.map((b) => `${b.r},${b.c}`);
 board.cells.forEach((row, r) =>
   row.forEach((cell, c) => {
     if (cell.kind === 'off') return;

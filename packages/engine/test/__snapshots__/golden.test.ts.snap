@@ -3,7 +3,7 @@
 exports[`golden master > basic, 2 players, seed 11 1`] = `
 {
   "actions": "448a38986418396d",
-  "state": "a923a8b9066ca63d",
+  "state": "db685e31e34028f2",
   "steps": 74,
   "winner": 0,
 }
@@ -12,7 +12,7 @@ exports[`golden master > basic, 2 players, seed 11 1`] = `
 exports[`golden master > basic, 3 players, seed 12 1`] = `
 {
   "actions": "3ab08eeb1cc6b59b",
-  "state": "abaace1d0b31e80e",
+  "state": "ae6e70a6ca14624d",
   "steps": 193,
   "winner": 1,
 }
@@ -21,7 +21,7 @@ exports[`golden master > basic, 3 players, seed 12 1`] = `
 exports[`golden master > basic, 4 players, seed 13 1`] = `
 {
   "actions": "34895a72090fbdb0",
-  "state": "82a55ac065cdff43",
+  "state": "f907d9957d01531d",
   "steps": 453,
   "winner": 0,
 }
@@ -30,7 +30,7 @@ exports[`golden master > basic, 4 players, seed 13 1`] = `
 exports[`golden master > regolith, 2 players, seed 11 1`] = `
 {
   "actions": "e7d20bc2d391b457",
-  "state": "a0c79d5f1a1c9b06",
+  "state": "a430fd67c1fed28f",
   "steps": 54,
   "winner": 1,
 }
@@ -39,7 +39,7 @@ exports[`golden master > regolith, 2 players, seed 11 1`] = `
 exports[`golden master > regolith, 3 players, seed 12 1`] = `
 {
   "actions": "a968453953fec275",
-  "state": "799c52c9b4f220f7",
+  "state": "f562d00c35e98a7f",
   "steps": 225,
   "winner": 2,
 }
@@ -48,7 +48,7 @@ exports[`golden master > regolith, 3 players, seed 12 1`] = `
 exports[`golden master > regolith, 4 players, seed 13 1`] = `
 {
   "actions": "a5f67eef9ae168d6",
-  "state": "1f416c59ab60da95",
+  "state": "3452642121bb30f1",
   "steps": 290,
   "winner": 2,
 }

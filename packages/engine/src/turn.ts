@@ -72,10 +72,10 @@ export function beginPlay(s: GameState) {
  */
 function queuePicks(s: GameState, player: PlayerId, count: number, claim: number) {
   const pl = s.players[player];
-  count += pl.carriedPicks ?? 0;
-  claim += pl.carriedClaimPicks ?? 0;
-  delete pl.carriedPicks;
-  delete pl.carriedClaimPicks;
+  count += pl.carriedPicks;
+  claim += pl.carriedClaimPicks;
+  pl.carriedPicks = 0;
+  pl.carriedClaimPicks = 0;
   if (count > 0) s.pending.push({ kind: 'takeCard', player, count, ...(claim && { claim }) });
 }
 
@@ -91,10 +91,10 @@ export function endTurn(s: GameState) {
     cards++;
     log(s, `${pl.name} makes a Discovery.`, p, 'discovery');
   }
-  queuePicks(s, p, cards, s.turn.claimed ?? 0);
+  queuePicks(s, p, cards, s.turn.claimed);
   // A cube placed on someone else's turn earns its card in this card phase, after the active
   // player, in turn order (designer, BGG thread 1087563).
-  const off = s.turn.offTurnCubes ?? [];
+  const off = s.turn.offTurnCubes;
   for (let i = 1; i < s.players.length; i++) {
     const o = (p + i) % s.players.length;
     queuePicks(s, o, off.filter((x) => x === o).length, 0);

@@ -45,9 +45,9 @@ describe("prepared ground (a map's `start`)", () => {
       it('starts the game with its tunnel and barriers on spaces, owned by nobody', () => {
         const s = game();
         expect(s.tunnels).toHaveLength(map.start?.tunnel?.length ?? 0);
-        expect(s.wormhole ?? []).toHaveLength(map.start?.wormhole?.length ?? 0);
-        expect(s.barriers ?? []).toHaveLength(map.start?.barriers?.length ?? 0);
-        for (const b of s.barriers ?? []) expect(b.owner).toBeNull();
+        expect(s.wormhole).toHaveLength(map.start?.wormhole?.length ?? 0);
+        expect(s.barriers).toHaveLength(map.start?.barriers?.length ?? 0);
+        for (const b of s.barriers) expect(b.owner).toBeNull();
         expect(checkInvariants(s)).toEqual([]);
       });
 
@@ -99,28 +99,28 @@ describe("prepared ground (a map's `start`)", () => {
 
   it("keeps a map's wormhole when the Ice Tunnel tactic opens a tunnel, and won't land on it", () => {
     const s = quickStart(2, 1, 'regolith', 'two-arcs');
-    const hole = s.wormhole!.map(key);
+    const hole = s.wormhole.map(key);
     expect(hole).toHaveLength(2);
     expect(s.tunnels).toEqual([]);
     s.pending.unshift({ kind: 'iceTunnel', player: s.turn.player, placed: [] });
     expect(legalActions(s).some((a) => a.type === 'iceTunnel' && hole.includes(key(a.cell)))).toBe(false);
-    expect(() => apply(s, { type: 'iceTunnel', cell: s.wormhole![0] })).toThrow(/wormhole/);
+    expect(() => apply(s, { type: 'iceTunnel', cell: s.wormhole[0] })).toThrow(/wormhole/);
     const [a, b] = spaces(s.board).filter((c) => !hole.includes(key(c)) && !barrierAt(s, c));
     const t = apply(apply(s, { type: 'iceTunnel', cell: a }), { type: 'iceTunnel', cell: b });
-    expect(t.wormhole!.map(key)).toEqual(hole);
-    expect(otherTunnel(t, s.wormhole![0])).toEqual(s.wormhole![1]);
+    expect(t.wormhole.map(key)).toEqual(hole);
+    expect(otherTunnel(t, s.wormhole[0])).toEqual(s.wormhole[1]);
     expect(otherTunnel(t, a)).toEqual(b);
     expect(checkInvariants(t)).toEqual([]);
   });
 
   it('lets Kinetic Shunt push a barrier the map started with', () => {
     const s = quickStart(2, 1, 'regolith', 'switchback');
-    const from = { r: s.barriers![0].r, c: s.barriers![0].c };
+    const from = { r: s.barriers[0].r, c: s.barriers[0].c };
     s.pending.unshift({ kind: 'kineticShunt', player: s.turn.player });
     const push = legalActions(s).find((a) => a.type === 'kineticShuntBarrier' && same(a.from, from));
     expect(push).toBeDefined();
     const t = apply(s, push!);
-    expect(t.barriers).toHaveLength(s.barriers!.length);
+    expect(t.barriers).toHaveLength(s.barriers.length);
     expect(barrierAt(t, from)).toBeUndefined();
     expect(barrierAt(t, (push as { to: { r: number; c: number } }).to)?.owner).toBeNull();
   });

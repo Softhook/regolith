@@ -238,7 +238,7 @@ describe('Strategic Plan', () => {
     s.pending = [{ kind: 'takeCard', player: me, count: 1 }];
     s = apply(s, { type: 'takeCard', deck: 'skill', index: 0 });
     s = apply(s, { type: 'strategicPlanTactic' });
-    expect(s.players[me].storedTactics ?? []).toEqual([]);
+    expect(s.players[me].storedTactics).toEqual([]);
     expect(s.market.tacticRow).toEqual(['r-power-grab']);
 
     let t = cardGame();

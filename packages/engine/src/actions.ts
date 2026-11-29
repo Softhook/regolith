@@ -81,7 +81,7 @@ export const actionHandlers = {
     const check = claimCheck(s, t.player, a.objective);
     if (!check.ok) fail(check.reason ?? 'Cannot claim');
     spend(s, 2);
-    t.claimed = (t.claimed ?? 0) + 1;
+    t.claimed++;
     // Science: the research that moved the sum onto the target.
     if (check.research) s.players[t.player].research -= check.research;
     const spent = check.research ? `, spending ${check.research} research` : '';
@@ -92,8 +92,8 @@ export const actionHandlers = {
   endTurn(s) {
     requireActionPhase(s, true);
     const pl = s.players[s.turn.player];
-    if (!s.turn.acted && s.turn.actionsLeft > 0) pl.idleTurns = (pl.idleTurns ?? 0) + 1;
-    else delete pl.idleTurns;
+    if (!s.turn.acted && s.turn.actionsLeft > 0) pl.idleTurns++;
+    else pl.idleTurns = 0;
     endTurn(s);
   },
 } satisfies Partial<Handlers>;

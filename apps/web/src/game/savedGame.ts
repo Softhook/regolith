@@ -42,7 +42,7 @@ export function loadSavedGame(): GameState | null {
     const mode = MODES.find((m) => m.id === saved.mode)?.id;
     if (!mode) throw new Error('stale save');
     const state: GameState = { ...saved, mode };
-    if (state?.version !== 1 || state.phase === 'over' || checkInvariants(state).length) throw new Error('stale save');
+    if (state?.version !== 2 || state.phase === 'over' || checkInvariants(state).length) throw new Error('stale save');
     return state;
   } catch {
     clearSavedGame();

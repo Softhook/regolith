@@ -1,4 +1,4 @@
-import { buildBoard, createGame, type Cell, type GameState, type MapDef, type TurnState } from '@regolith/engine';
+import { buildBoard, createGame, emptyTurn, type Cell, type GameState, type MapDef, type TurnState } from '@regolith/engine';
 import { PLAYER_COLORS } from '../theme';
 
 /**
@@ -45,23 +45,7 @@ export interface Setup {
 
 const index = (s: Side) => (s === 'you' ? 0 : 1);
 
-const turnOf = (player: number, actionsLeft: number): TurnState => ({
-  player,
-  number: 1,
-  phase: 'actions',
-  actionsLeft,
-  freeDrops: 0,
-  moved: {},
-  abilityUsed: {},
-  seen: {},
-  claims: 0,
-  attacked: false,
-  destroyedBy: [],
-  oncePerTurn: [],
-  bonus: false,
-  prospectorsUsed: false,
-  storedTacticPlayed: false,
-});
+const turnOf = (player: number, actionsLeft: number): TurnState => ({ ...emptyTurn(player, 1), actionsLeft });
 
 /**
  * A game in progress, laid out as `setup` says on the training ground: Basic rules, setup over, each side's

@@ -89,13 +89,13 @@ export interface PlayerState extends PlayerConfig {
   /** Forced March: bonus turns queued (number of actions each). */
   bonusTurns: number[];
   /** Strategic Plan: stored Tactic cards waiting to be played at the end of a turn. */
-  storedTactics?: string[];
+  storedTactics: string[];
   /** Card picks still owed when Forced March interrupted the card phase; taken in the bonus turn's. */
-  carriedPicks?: number;
+  carriedPicks: number;
   /** How many of the carried picks were earned by Claim actions (Arms Deal). */
-  carriedClaimPicks?: number;
+  carriedClaimPicks: number;
   /** Turns in a row this player ended without spending an action (the AI uses it to avoid stalemates). */
-  idleTurns?: number;
+  idleTurns: number;
   /** What this player has done so far, for the game over (counted as it happens: the log keeps only the latest entries). */
   stats: PlayerStats;
 }
@@ -138,7 +138,7 @@ export interface TurnState {
   seen: Record<string, number[]>;
   claims: number;
   /** Claim actions taken this turn; unlike `claims`, Take Over cubes don't count (Arms Deal). */
-  claimed?: number;
+  claimed: number;
   attacked: boolean;
   /** Players who have already destroyed an enemy mech this turn ("first time each turn" triggers). */
   destroyedBy: PlayerId[];
@@ -151,13 +151,13 @@ export interface TurnState {
    */
   resume?: PlayerId;
   /** Other players who placed a cube through Take Over during this turn (one entry per cube). */
-  offTurnCubes?: PlayerId[];
+  offTurnCubes: PlayerId[];
   /** Prospectors: whether the additional Move or Research action was used this turn. */
-  prospectorsUsed?: boolean;
+  prospectorsUsed: boolean;
   /** Strategic Plan: whether a stored Tactic was played this turn. */
-  storedTacticPlayed?: boolean;
+  storedTacticPlayed: boolean;
   /** Whether an action was spent this turn (free abilities don't count). */
-  acted?: boolean;
+  acted: boolean;
 }
 
 /** Effects limited to once per turn. 'boost' is the second use of a mech ability. */
@@ -268,7 +268,7 @@ export interface Barrier extends Cell {
 }
 
 export interface GameState {
-  version: 1;
+  version: 2;
   mode: GameMode;
   seed: number;
   rng: number;
@@ -279,14 +279,14 @@ export interface GameState {
   tunnels: Cell[];
   /**
    * A wormhole the map started with (data/maps.yaml `start`): a pair of spaces linked like the Ice Tunnel's, for good.
-   * The Ice Tunnel tactic can't close it or land on it. Absent on a map without one.
+   * The Ice Tunnel tactic can't close it or land on it. Empty on a map without one.
    */
-  wormhole?: Cell[];
+  wormhole: Cell[];
   /**
    * Barriers on the map (the Wisp and Barricade place them): nothing moves into, is dropped on or
-   * shoots through their spaces. Only Kinetic Shunt moves one. Absent in a game that never had one.
+   * shoots through their spaces. Only Kinetic Shunt moves one.
    */
-  barriers?: Barrier[];
+  barriers: Barrier[];
   turn: TurnState;
   /** Decisions waiting to be made; the head is the current one. */
   pending: Pending[];

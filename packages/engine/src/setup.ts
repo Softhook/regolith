@@ -35,7 +35,7 @@ export function createGame(opts: NewGameOptions): GameState {
   const ground = startingGround(map);
 
   const state: GameState = {
-    version: 1,
+    version: 2,
     mode,
     seed,
     rng: seed,
@@ -53,6 +53,9 @@ export function createGame(opts: NewGameOptions): GameState {
       killZone: 0,
       bonusTurns: [],
       storedTactics: [],
+      carriedPicks: 0,
+      carriedClaimPicks: 0,
+      idleTurns: 0,
       stats: { battlesWon: 0, battlesLost: 0, mechsDestroyed: 0, mechsLost: 0, objectivesTaken: 0, cardsTaken: 0 },
     })),
     dice: [],
@@ -66,8 +69,8 @@ export function createGame(opts: NewGameOptions): GameState {
       reinforcements: rules.cards ? n + 1 : 0,
     },
     tunnels: ground.tunnels,
-    ...(ground.wormhole.length && { wormhole: ground.wormhole }),
-    ...(ground.barriers.length && { barriers: ground.barriers.map((c) => ({ ...c, owner: null })) }),
+    wormhole: ground.wormhole,
+    barriers: ground.barriers.map((c) => ({ ...c, owner: null })),
     turn: emptyTurn(0, 0),
     pending: [],
     phase: 'setup',

@@ -36,7 +36,7 @@ export function reserve(state: GameState, player: PlayerId): Die[] {
 
 /** The barrier on this space, if any (GameState.barriers). */
 export function barrierAt(state: GameState, p: Cell): Barrier | undefined {
-  return state.barriers?.find((b) => b.r === p.r && b.c === p.c);
+  return state.barriers.find((b) => b.r === p.r && b.c === p.c);
 }
 
 export function isEmptySpace(state: GameState, p: Cell): boolean {

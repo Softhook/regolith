@@ -212,7 +212,7 @@ function play({ variant, players, game }: Task): GameResult {
     if (s.pending[0]?.kind === 'combat') for (const p of s.players) action ??= chooseCombatResponse(s, p.id, { level, random });
     action ??= chooseAction(chooser(s, variant), { level, random });
     if (!action) throw new Error(`no action, ${variant} game ${game}`);
-    const before = { cubes: cubesOnBoard(s), barriers: s.barriers?.length ?? 0, tunnels: JSON.stringify(s.tunnels) };
+    const before = { cubes: cubesOnBoard(s), barriers: s.barriers.length, tunnels: JSON.stringify(s.tunnels) };
     s = apply(s, action);
     const placed = s.phase !== 'setup' && cubesOnBoard(s) > before.cubes;
     if (placed && s.turn.number > 0) {
@@ -222,13 +222,13 @@ function play({ variant, players, game }: Task): GameResult {
       else r.claims++;
       if (shutout?.end === 'unfinished') shutout.end = action.type === 'takeOver' ? 'takeOver' : 'claim';
     }
-    const added = (s.barriers?.length ?? 0) - before.barriers;
+    const added = s.barriers.length - before.barriers;
     if (added > 0) {
       r.barriers += added;
       if (action.type !== 'ability') r.barriersByCard += added;
       if (cap < Infinity) {
         // The cap: each owner's oldest barriers go first.
-        const kept = [...s.barriers!].reverse().filter((b, i, all) => all.slice(0, i).filter((x) => x.owner === b.owner).length < cap);
+        const kept = [...s.barriers].reverse().filter((b, i, all) => all.slice(0, i).filter((x) => x.owner === b.owner).length < cap);
         s = { ...s, barriers: kept.reverse() };
       }
     }

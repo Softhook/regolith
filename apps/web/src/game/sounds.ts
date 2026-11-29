@@ -124,7 +124,7 @@ export function soundsFor(
   if (shotOf(prev, next)) effects.add('shot');
 
   if (next.players.some((pl, i) => pl.atomics > prev.players[i].atomics)) effects.add('atomicLoad');
-  if ((next.barriers?.length ?? 0) > (prev.barriers?.length ?? 0)) effects.add('barrier');
+  if (next.barriers.length > prev.barriers.length) effects.add('barrier');
 
   // The tracks, unless a louder sound already says so: a Discovery (research), Take Over or a kill (power).
   const rose = (k: 'research' | 'power') => next.players.some((pl, i) => pl[k] > prev.players[i][k]);

@@ -169,14 +169,14 @@ function takeOrStore(s: GameState, p: PlayerId, id: string, store: boolean | und
   if (!store) return gainCard(s, p, id);
   const pl = s.players[p];
   tally(s, p, 'cardsTaken');
-  (pl.storedTactics ??= []).push(id);
+  pl.storedTactics.push(id);
   log(s, `${pl.name} stores ${card(id).name} (${cardName('strategic-plan')}).`, p, 'cardTaken').card = id;
 }
 
 /** Moves a player's remaining picks to the Forced March turn's card phase. */
 function carryPicks(pl: PlayerState, x: PendingOf<'takeCard'>) {
-  pl.carriedPicks = (pl.carriedPicks ?? 0) + x.count;
-  if (x.claim) pl.carriedClaimPicks = (pl.carriedClaimPicks ?? 0) + x.claim;
+  pl.carriedPicks += x.count;
+  if (x.claim) pl.carriedClaimPicks += x.claim;
 }
 
 /** Counts one card taken from the current takeCard decision. */
@@ -246,7 +246,7 @@ export const cardHandlers = {
     if (i < 0) fail('You do not have that skill');
     pl.skills.splice(i, 1);
     if (effectOf(a.skill) === 'final-push') pl.finalPushTokens = 0;
-    if (ruleOf(a.skill).storeTactics && pl.storedTactics?.length) {
+    if (ruleOf(a.skill).storeTactics && pl.storedTactics.length) {
       s.market.tacticDiscard.push(...pl.storedTactics);
       pl.storedTactics.length = 0;
     }
@@ -285,7 +285,7 @@ export const cardHandlers = {
     const cell = s.board.cells[a.cell.r]?.[a.cell.c];
     if (cell?.kind !== 'space') fail('Tunnels go on spaces, not objectives');
     if (barrierAt(s, a.cell)) fail('Tunnels don’t go on barriers');
-    if (s.wormhole?.some((w) => same(w, a.cell))) fail('Tunnels don’t go on the wormhole');
+    if (s.wormhole.some((w) => same(w, a.cell))) fail('Tunnels don’t go on the wormhole');
     if (head.placed.some((p) => same(p, a.cell))) fail('Choose a different space');
     head.placed.push({ r: a.cell.r, c: a.cell.c });
     if (head.placed.length === 2) {
@@ -322,7 +322,7 @@ export const cardHandlers = {
     if (!b) fail('Choose a barrier on the map');
     if (!barrierShuntTargets(s, b).some((p) => same(p, a.to))) fail('Not a valid push destination');
     s.pending.shift();
-    s.barriers = s.barriers!.map((x) => (x === b ? { ...b, r: a.to.r, c: a.to.c } : x));
+    s.barriers = s.barriers.map((x) => (x === b ? { ...b, r: a.to.r, c: a.to.c } : x));
     logTo(s, head.player, `${name(s, head.player)} pushes a barrier`, a.to);
   },
   /** Strategic Plan: "When you take this Skill, you may take and store a Tactic." */
@@ -374,9 +374,9 @@ export const cardHandlers = {
     const p = t.player;
     if (!canPlayStoredTactic(s, p)) fail('Cannot play a stored tactic right now');
     const pl = s.players[p];
-    const idx = pl.storedTactics?.indexOf(a.card) ?? -1;
+    const idx = pl.storedTactics.indexOf(a.card);
     if (idx === -1) fail('Card not in stored tactics');
-    pl.storedTactics!.splice(idx, 1);
+    pl.storedTactics.splice(idx, 1);
     t.storedTacticPlayed = true;
     t.actionsLeft = 0;
     playTactic(s, p, a.card, `${pl.name} plays stored tactic ${card(a.card).name}.`);

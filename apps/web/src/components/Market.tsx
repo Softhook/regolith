@@ -350,7 +350,7 @@ function useWarmCards(game: GameState) {
     ...m.skillRow,
     ...m.tacticRow,
     ...(rulesOf(game).cards ? [reinforcementCard(game).id] : []),
-    ...game.players.flatMap((p) => [...p.skills.map((s) => s.id), ...(p.storedTactics ?? [])]),
+    ...game.players.flatMap((p) => [...p.skills.map((s) => s.id), ...p.storedTactics]),
     ...m.skillDeck,
     ...m.tacticDeck,
   ];

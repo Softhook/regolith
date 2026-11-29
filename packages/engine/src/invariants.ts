@@ -58,13 +58,13 @@ export function checkInvariants(s: GameState): string[] {
     occupied.add(k);
     check(s.board.cells[d.loc.r]?.[d.loc.c]?.kind === 'space', `die ${d.id} is on ${k}, which is not a space`);
   }
-  for (const b of s.barriers ?? []) {
+  for (const b of s.barriers) {
     const k = key(b);
     check(!occupied.has(k), `a barrier on ${k}, which is taken`);
     occupied.add(k);
     check(s.board.cells[b.r]?.[b.c]?.kind === 'space', `a barrier on ${k}, which is not a space`);
     check(b.owner === null || isPlayer(b.owner), `barrier on ${k}: unknown owner ${b.owner}`);
-    check(![...s.tunnels, ...(s.wormhole ?? [])].some((g) => key(g) === k), `a barrier on ${k}, which has an ice tunnel or wormhole`);
+    check(![...s.tunnels, ...s.wormhole].some((g) => key(g) === k), `a barrier on ${k}, which has an ice tunnel or wormhole`);
   }
   for (const p of s.players) {
     check(s.dice.filter((d) => d.owner === p.id).length === DICE_PER_PLAYER, `player ${p.id} does not have ${DICE_PER_PLAYER} dice`);
@@ -83,7 +83,7 @@ export function checkInvariants(s: GameState): string[] {
     [m.skillDeck, m.skillRow, m.skillDiscard, m.tacticDeck, m.tacticRow, m.tacticDiscard].forEach((pile) => pile.forEach(count));
     for (const p of s.players) {
       p.skills.forEach((sk) => count(sk.id));
-      p.storedTactics?.forEach(count);
+      p.storedTactics.forEach(count);
     }
     for (const head of s.pending) if (head.kind === 'skillDraft') head.options.forEach(count);
     for (const p of s.players) {
@@ -108,8 +108,8 @@ export function checkInvariants(s: GameState): string[] {
   check(isPlayer(t.player), `turn of unknown player ${t.player}`);
   check(t.actionsLeft >= 0 && t.freeDrops >= 0, 'negative action count');
   check(s.tunnels.length === 0 || s.tunnels.length === 2, `${s.tunnels.length} ice tunnels`);
-  check(!s.wormhole || s.wormhole.length === 2, `a wormhole of ${s.wormhole?.length} spaces`);
-  check(!s.tunnels.some((g) => s.wormhole?.some((w) => key(w) === key(g))), 'an ice tunnel on the wormhole');
+  check(s.wormhole.length === 0 || s.wormhole.length === 2, `a wormhole of ${s.wormhole.length} spaces`);
+  check(!s.tunnels.some((g) => s.wormhole.some((w) => key(w) === key(g))), 'an ice tunnel on the wormhole');
 
   // Phase and decisions
   check((s.phase === 'over') === (s.winner !== null), `phase ${s.phase} with winner ${s.winner}`);

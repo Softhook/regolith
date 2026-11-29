@@ -86,12 +86,12 @@ const DECISION_CANDIDATES: { [K in Pending['kind']]: (s: GameState, head: Pendin
   orbitalCannon: (s) => mechsOnBoard(s).map((d) => ({ type: 'orbitalCannon', die: d.id })),
   iceTunnel: (s, head) =>
     spaces(s.board)
-      .filter((cell) => !head.placed.some((p) => same(p, cell)) && !barrierAt(s, cell) && !s.wormhole?.some((w) => same(w, cell)))
+      .filter((cell) => !head.placed.some((p) => same(p, cell)) && !barrierAt(s, cell) && !s.wormhole.some((w) => same(w, cell)))
       .map((cell) => ({ type: 'iceTunnel', cell })),
   barricade: (s) => barrierSpaces(s).map((cell) => ({ type: 'barricade', cell })),
   kineticShunt: (s) => [
     ...mechsOnBoard(s).flatMap((d) => shuntTargets(s, d).map((to) => ({ type: 'kineticShunt', die: d.id, to }) as const)),
-    ...(s.barriers ?? []).flatMap((b) =>
+    ...s.barriers.flatMap((b) =>
       barrierShuntTargets(s, b).map((to) => ({ type: 'kineticShuntBarrier', from: { r: b.r, c: b.c }, to }) as const),
     ),
   ],
@@ -134,7 +134,7 @@ function actionPhaseOptions(s: GameState, opts: { includeCarry?: boolean }): Act
   const out: Action[] = [{ type: 'endTurn' }];
 
   if (canPlayStoredTactic(s, me)) {
-    for (const c of pl.storedTactics ?? []) out.push({ type: 'strategicPlanPlay', card: c });
+    for (const c of pl.storedTactics) out.push({ type: 'strategicPlanPlay', card: c });
   }
 
   if (actionsClosed(t)) return out;

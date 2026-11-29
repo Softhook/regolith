@@ -5,7 +5,7 @@ import type { Cell, Die, GameState } from '../types';
 
 /** Whether a barrier can go on `p`, by Barricade or a Wisp: an empty space with no Ice Tunnel on it. */
 export function canHoldBarrier(state: GameState, p: Cell): boolean {
-  return isEmptySpace(state, p) && !state.tunnels.some((g) => same(g, p)) && !state.wormhole?.some((g) => same(g, p));
+  return isEmptySpace(state, p) && !state.tunnels.some((g) => same(g, p)) && !state.wormhole.some((g) => same(g, p));
 }
 
 /** The spaces Barricade can place a barrier on. */
@@ -80,7 +80,6 @@ export function barrierShuntTargets(state: GameState, from: Cell): Cell[] {
 /** Whether Kinetic Shunt has anything to push: a mech or a barrier on the map with somewhere to go. */
 export function canShunt(state: GameState): boolean {
   return (
-    mechsOnBoard(state).some((d) => shuntPaths(state, d).length > 0) ||
-    (state.barriers ?? []).some((b) => barrierShuntTargets(state, b).length > 0)
+    mechsOnBoard(state).some((d) => shuntPaths(state, d).length > 0) || state.barriers.some((b) => barrierShuntTargets(state, b).length > 0)
   );
 }

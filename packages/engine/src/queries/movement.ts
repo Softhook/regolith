@@ -122,7 +122,7 @@ const BARRIER_MASKS = new WeakMap<readonly Barrier[], Uint8Array>();
  */
 function barrierMask(state: GameState, g: Grid): Uint8Array | undefined {
   const { barriers } = state;
-  if (!barriers?.length) return undefined;
+  if (!barriers.length) return undefined;
   let mask = BARRIER_MASKS.get(barriers);
   if (!mask) {
     mask = new Uint8Array(g.size);

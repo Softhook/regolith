@@ -96,7 +96,7 @@ export class Search {
     let options = candidates(state, { includeCarry: this.params.carry });
     // Anti-stalemate: after IDLE_LIMIT turns in a row without an action, don't pass again while
     // there is anything else to do (two players who both see no progress would pass forever).
-    if (!head && (state.players[this.me].idleTurns ?? 0) >= IDLE_LIMIT && !state.turn.acted) {
+    if (!head && state.players[this.me].idleTurns >= IDLE_LIMIT && !state.turn.acted) {
       const active = options.filter((a) => a.type !== 'endTurn');
       if (active.length) options = active;
     }
@@ -382,7 +382,7 @@ function signature(s: GameState): string {
     [m.skillRow, m.tacticRow, m.skillDeck.length, m.tacticDeck.length, m.skillDiscard.length, m.tacticDiscard.length, m.reinforcements],
     s.board.objectives.map((p) => p.cubes),
     s.tunnels,
-    s.barriers ?? [],
+    s.barriers,
     s.pending,
   ]);
 }

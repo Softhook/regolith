@@ -186,8 +186,8 @@ function playerValue(ctx: Ctx, p: PlayerId): number {
     if (s.turn.player === p && s.turn.phase === 'actions') v += s.turn.claims * CARD;
     // Cards already earned but taken later: a Take Over cube on another player's turn, or picks
     // carried into a Forced March turn.
-    if (s.turn.phase === 'actions') v += (s.turn.offTurnCubes ?? []).filter((x) => x === p).length * CARD;
-    v += (pl.carriedPicks ?? 0) * CARD;
+    if (s.turn.phase === 'actions') v += s.turn.offTurnCubes.filter((x) => x === p).length * CARD;
+    v += pl.carriedPicks * CARD;
   }
   // The best skills up to the limit (one over it is discarded at once).
   v += pl.skills
@@ -383,12 +383,12 @@ function stepsTo(s: GameState, objective: Objective): Int16Array {
   const g = grid(s.board);
   let byWalls = STEPS.get(s.board.cells);
   if (!byWalls) STEPS.set(s.board.cells, (byWalls = new Map()));
-  const walls = `${(s.barriers ?? []).map((b) => `${b.r},${b.c}`).join(';')}|${[...(s.wormhole ?? []), ...s.tunnels].map((c) => `${c.r},${c.c}`).join(';')}`;
+  const walls = `${s.barriers.map((b) => `${b.r},${b.c}`).join(';')}|${[...s.wormhole, ...s.tunnels].map((c) => `${c.r},${c.c}`).join(';')}`;
   let fields = byWalls.get(walls);
   if (!fields) byWalls.set(walls, (fields = []));
   if (fields[objective.id]) return fields[objective.id];
   const blocked = new Uint8Array(g.size);
-  for (const b of s.barriers ?? []) blocked[b.r * g.cols + b.c] = 1;
+  for (const b of s.barriers) blocked[b.r * g.cols + b.c] = 1;
   const partner = new Map<number, number>();
   for (const [a, b] of tunnelPairs(s).map((p) => p.map((c) => c.r * g.cols + c.c))) partner.set(a, b).set(b, a);
   const steps = new Int16Array(g.size).fill(-1);
@@ -425,7 +425,7 @@ function areaOf(ctx: Ctx, p: PlayerId): Uint8Array {
   const g = grid(s.board);
   const area = new Uint8Array(g.size);
   const blocked = new Uint8Array(g.size);
-  for (const b of s.barriers ?? []) blocked[b.r * g.cols + b.c] = 1;
+  for (const b of s.barriers) blocked[b.r * g.cols + b.c] = 1;
   const partner = new Map<number, number>();
   for (const [a, b] of tunnelPairs(s).map((q) => q.map((c) => c.r * g.cols + c.c))) partner.set(a, b).set(b, a);
   const queue: number[] = [];

@@ -59,7 +59,7 @@ export function canProspectors(state: GameState, player: PlayerId): boolean {
     player === t.player &&
     t.phase === 'actions' &&
     !t.attacked &&
-    (t.claimed ?? 0) === 0 &&
+    t.claimed === 0 &&
     !t.prospectorsUsed
   );
 }
@@ -73,7 +73,7 @@ export function canPlayStoredTactic(state: GameState, player: PlayerId): boolean
     player === t.player &&
     t.phase === 'actions' &&
     !t.storedTacticPlayed &&
-    (pl.storedTactics?.length ?? 0) > 0
+    pl.storedTactics.length > 0
   );
 }
 

@@ -70,7 +70,7 @@ export function note(s: GameState, text: string, player: PlayerId, objectives?: 
  * never the old one changed: queries cache what they work out from it (queries/movement.ts barrierMask).
  */
 export function addBarrier(s: GameState, p: Cell, owner: PlayerId) {
-  s.barriers = [...(s.barriers ?? []), { r: p.r, c: p.c, owner }];
+  s.barriers = [...s.barriers, { r: p.r, c: p.c, owner }];
 }
 
 /**
@@ -162,12 +162,15 @@ export function emptyTurn(player: PlayerId, number: number): TurnState {
     abilityUsed: {},
     seen: {},
     claims: 0,
+    claimed: 0,
     attacked: false,
     destroyedBy: [],
     oncePerTurn: [],
     bonus: false,
+    offTurnCubes: [],
     prospectorsUsed: false,
     storedTacticPlayed: false,
+    acted: false,
   };
 }
 

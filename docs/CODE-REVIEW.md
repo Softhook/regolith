@@ -72,7 +72,8 @@ An online game is a log of moves that every browser replays with its own copy of
 nothing records which rules the game was started with. `PROTOCOL`
 ([protocol.ts:8](../packages/online/src/protocol.ts#L8)) is bumped only when the posts change or replay
 differently (it is 3 since the cards' rename, 2026-11-11), not for a change of rule; `GameState.version`
-has never been bumped, and the `create` post carries no engine version. After a deploy that changes a
+changes only with the state's shape (it is 2 since its optional fields got defaults, 2026-11-29), which drops
+local saves but not online games, and the `create` post carries no engine version. After a deploy that changes a
 rule, the new build replays old moves under the new rules. The game stops at the first move that is now
 refused, and anything after it disappears.
 
@@ -82,7 +83,7 @@ versioning is to put the build id in the `create` post and show "this game was m
 version of Regolith" instead.
 
 The local saved game ([savedGame.ts](../apps/web/src/game/savedGame.ts)) has the same trade-off. It
-loads any save that has `version === 1` and passes `checkInvariants`, even if an older engine wrote it.
+loads any save of the current `GameState.version` that passes `checkInvariants`, even if an older engine wrote it.
 
 Revisit this when online play is meant to last across deploys. At that point, add a rules version that
 is recorded in each game, and refuse to replay a game this build can't play.

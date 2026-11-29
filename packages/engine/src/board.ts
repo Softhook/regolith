@@ -358,7 +358,7 @@ export function linked(state: GameState, p: Cell): Cell[] {
 
 /** The linked pairs of spaces: the map's wormhole, then the Ice Tunnel, each when placed. */
 export function tunnelPairs(state: GameState): Cell[][] {
-  return [state.wormhole ?? [], state.tunnels].filter((p) => p.length === 2);
+  return [state.wormhole, state.tunnels].filter((p) => p.length === 2);
 }
 
 /** Movement neighbours, Ice Tunnel links included. */

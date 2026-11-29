@@ -12,7 +12,7 @@ export {
   type RuleSet,
 } from './rules';
 export { DEFAULT_MODE, MODES, RULESETS } from './rulesets';
-export type { ActionOf } from './core';
+export { emptyTurn, type ActionOf } from './core';
 export type { MechAbility, AbilityChoice, MechHooks } from './mechs';
 export * from './board';
 export * from './lookups';

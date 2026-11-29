@@ -482,7 +482,7 @@ const ORACLES: ((c: Step) => void)[] = [
     if ((action.type === 'takeCard' && action.store) || (action.type === 'strategicPlanTactic' && action.index !== undefined)) {
       const p = decider(before);
       const strategicPlan = held(before, p, 'strategic-plan');
-      const stored = (s: GameState) => s.players[p].storedTactics?.length ?? 0;
+      const stored = (s: GameState) => s.players[p].storedTactics.length;
       if (stored(after) !== stored(before) + 1 && after.pending[0]?.kind !== 'peek') c.fail(strategicPlan, 'tactic not stored');
       else c.fire(strategicPlan);
     }
@@ -496,7 +496,7 @@ const ORACLES: ((c: Step) => void)[] = [
       !head &&
       before.turn.phase === 'actions' &&
       held(before, p, 'strategic-plan') &&
-      before.players[p].storedTactics?.length &&
+      before.players[p].storedTactics.length &&
       !before.turn.storedTacticPlayed
     ) {
       if (!legal.some((a) => a.type === 'strategicPlanPlay')) c.fail('strategic-plan', 'stored Tactic not playable');

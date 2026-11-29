@@ -146,7 +146,7 @@ describe('tactics and reinforcements', () => {
           break;
         case 'barricade':
           expect(r.seen).toContain('barricade');
-          expect(s.barriers).toHaveLength((before.barriers?.length ?? 0) + 2);
+          expect(s.barriers).toHaveLength(before.barriers.length + 2);
           break;
         case 'kinetic-shunt':
           expect(r.seen).toContain('kineticShunt');

@@ -58,8 +58,8 @@ export function panelEffectsOf(before: GameState, game: GameState): PanelEffect[
       }
     }
     if ([...had.values()].some((n) => n > 0)) out.push({ ...fx('skills'), spot: 'skills', kind: 'out' });
-    const stored = counts(was.storedTactics ?? []);
-    for (const id of p.storedTactics ?? []) {
+    const stored = counts(was.storedTactics);
+    for (const id of p.storedTactics) {
       const n = stored.get(id) ?? 0;
       if (n > 0) stored.set(id, n - 1);
       else out.push({ ...fx(`stored:${id}`), spot: `stored:${id}`, kind: 'in' });

@@ -139,7 +139,7 @@ function PlayerCard({
           <SalvageYard game={game} p={p} ctl={ctl} dispatch={dispatch} />
         </div>
       )}
-      {(p.skills.length > 0 || (p.storedTactics?.length ?? 0) > 0) && (
+      {(p.skills.length > 0 || p.storedTactics.length > 0) && (
         <div className="skills">
           {p.skills.map((s, i) => {
             const def = card(s.id);
@@ -163,7 +163,7 @@ function PlayerCard({
               </button>
             );
           })}
-          {p.storedTactics?.map((tId, i) => {
+          {p.storedTactics.map((tId, i) => {
             const def = card(tId);
             const canPlay = ctl.legal.can('strategicPlanPlay', (a) => a.card === tId);
             return (
@@ -188,7 +188,7 @@ function PlayerCard({
         <CardViewer
           title={card(viewing).name}
           subtitle={
-            p.storedTactics?.includes(viewing)
+            p.storedTactics.includes(viewing)
               ? `${p.name}’s stored tactic`
               : `${p.name}’s skill${p.skills.some((s) => s.id === viewing && !s.active) ? ' — takes effect from the next player’s turn' : ''}`
           }

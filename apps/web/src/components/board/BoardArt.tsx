@@ -34,7 +34,7 @@ export const BoardArt = memo(function BoardArt({ game, cell }: { game: GameState
   const head = game.pending[0];
   const placing = head?.kind === 'iceTunnel' ? head.placed : [];
   const tunnels = [
-    ...(game.wormhole ?? []).map((g) => ({ ...g, open: true, wormhole: true, color: WORMHOLE_COLOR })),
+    ...game.wormhole.map((g) => ({ ...g, open: true, wormhole: true, color: WORMHOLE_COLOR })),
     ...game.tunnels.map((g) => ({ ...g, open: true, wormhole: false, color: TUNNEL_COLOR })),
     ...placing.map((g) => ({ ...g, open: false, wormhole: false, color: TUNNEL_COLOR })),
   ];
@@ -56,7 +56,7 @@ export const BoardArt = memo(function BoardArt({ game, cell }: { game: GameState
         ))}
 
         {/* Barriers (an ability): soft glass bubbles on the objective's surface (BarrierBubble). */}
-        {(game.barriers ?? []).map((b) => (
+        {game.barriers.map((b) => (
           <BarrierBubble key={`b${b.r},${b.c}`} r={b.r} c={b.c} x={mid(b).x} y={mid(b).y} cell={cell} mm={mm} cast world={world} />
         ))}
 
