@@ -16,9 +16,8 @@ import { MECHS } from './mechs';
 export const REGOLITH_DECKS: { skills: CardDef[]; tactics: CardDef[]; reinforcements: CardDef[] } = cardsJson;
 
 /**
- * Regolith (docs/regolith/REGOLITH.md): atomics, a starting skill drafted from its own decks (REGOLITH_DECKS) and
- * a card market with peeking. It plays the hex maps only, the hex, open-ground and prepared ones, on
- * Phobos's, Deimos's and Mars's ground.
+ * Regolith (docs/regolith/REGOLITH.md), the full game: a starting skill drafted from its own decks
+ * (REGOLITH_DECKS), research, and a card market with peeking.
  */
 const REGOLITH: RuleSet = {
   id: 'regolith',

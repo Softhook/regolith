@@ -57,14 +57,15 @@ haven't been measured yet.
 To measure a change, run for example:
 
 ```sh
-npm run ai:match -- 2 3 40            # Sergeant vs Captain, 40 basic games
-npm run ai:match -- 3 4 20 community  # Captain vs Colonel, community rules
-npm run ai:match -- 4 5 200 basic 2 4  # 200 games on 4 processes (default: one per CPU core)
-npm run ai:match -- 3@HEAD~1 3 240 community # Captain as of the previous commit vs now
+npm run ai:match -- 2 3 40              # Sergeant vs Captain, 40 Regolith games
+npm run ai:match -- 3 4 20 basic        # Captain vs Colonel, Basic rules
+npm run ai:match -- 4 5 200 basic 2 4   # 200 games on 4 processes (default: one per fast core)
+npm run ai:match -- 3@HEAD~1 3 240      # Captain as of the previous commit vs now
 ```
 
-The games are handed out a pair at a time to one worker process per core, so the fast and slow
-cores all stay busy until the end. Ctrl-C stops early and reports the games finished so far.
+The games are handed out a pair at a time to one worker process per fast core (Apple silicon's
+performance cores; all cores elsewhere), as a slow core playing the last games only holds the match
+up. Ctrl-C stops early and reports the games finished so far.
 
 Twelve games can mislead: during development one version of Colonel went 7–5 against Captain
 over 12 games, and 38–10 over 48. Use 40 or more before trusting a difference, and 200 or more for

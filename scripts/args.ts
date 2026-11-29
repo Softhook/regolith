@@ -1,5 +1,5 @@
 /**
- * A self-play script's arguments, by name: given in order (`8 3 community`) or by name
+ * A self-play script's arguments, by name: given in order (`8 3 basic`) or by name
  * (`--level=3`, `--seed=1`), in any mix; a named one doesn't take a place in the order. Unknown
  * names stop the script, so a typo isn't silently ignored.
  */

@@ -365,7 +365,7 @@ describe('the way a mech flies (movePath)', () => {
   });
 });
 
-describe('classic 5 and 6 abilities are gone, the 4 is kept', () => {
+describe('the 1 to 4 keep their built-in abilities', () => {
   it('a Chameleon (4) can change, as in Community', () => {
     const s = scenario({ p0d0: [7, 2, 4], p0d1: [0, 5, 6] });
     expect(offered(s, 'change').length).toBeGreaterThan(0);

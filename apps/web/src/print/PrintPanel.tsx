@@ -15,7 +15,7 @@ interface Props {
   onBleed: (bleed: boolean) => void;
   /** Every face of the set as shown, for the ZIP. */
   set: Printable[];
-  /** Names which part of the set is shown, in the heading and the ZIP's name: "Community". */
+  /** Names which part of the set is shown, in the heading and the ZIP's name: "Mars", "Mars-Phobos-2p". */
   part?: string;
   /** More lines for the PNG ZIP's README. */
   notes?: string;

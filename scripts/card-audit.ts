@@ -8,7 +8,7 @@
  * - coverage: per card, the turns it was held and the times it took effect. "never in play" and
  *   "held, never fired" point at cards the games didn't exercise, or that do nothing.
  *
- *   npm run audit:cards [-- --deep] [-- --mode community|original]
+ *   npm run audit:cards [-- --deep] [-- --mode regolith]
  *
  * Exits with 1 if there is any anomaly.
  */

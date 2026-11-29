@@ -341,7 +341,7 @@ describe('print file names', () => {
     const card = { name: 'skill/07-tune-up', svg: () => '' };
     expect(fileName(PIECES.card, card, { bleed: true, dpi: 300, ext: 'png' })).toBe('regolith-card-skill-07-tune-up-bleed-300dpi.png');
     expect(fileName(PIECES.tile, { name: 'p7-01', svg: () => '' }, { bleed: false, ext: 'svg' })).toBe('regolith-tile-p7-01.svg');
-    expect(setName(PIECES.card, { part: 'community', tag: 'bleed' })).toBe('regolith-cards-community-bleed.zip');
+    expect(setName(PIECES.tile, { part: 'mars', tag: 'bleed' })).toBe('regolith-tiles-mars-bleed.zip');
     expect(setName(PIECES.tile, {})).toBe('regolith-tiles.zip');
     expect(sheetName('tiles-mars', false)).toBe('regolith-tiles-mars-a4-fogra39.pdf');
     expect(sheetName('tiles-mars', true)).toBe('regolith-tiles-mars-a4-fogra39-deep.pdf');

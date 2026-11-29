@@ -3,7 +3,7 @@
  * used against how often it was on offer. Shared by abilityUsage.test.ts and scripts/ability-usage.ts,
  * so a new dice action (a RuleSet.mechs entry) shows up here without any extra wiring.
  */
-import { apply, createGame, legalActions, rulesOf, type Action, type GameMode, type GameState } from '../src';
+import { apply, createGame, legalActions, RULESETS, type Action, type GameMode, type GameState } from '../src';
 import { aiAction, players, seededRandom } from './helpers';
 
 /** The actions that spend a mech's once-per-turn ability (carry and freeAttack have Advance twins we don't count). */
@@ -46,8 +46,7 @@ export interface UsageOptions {
 export function measureAbilityUsage(mode: GameMode, opts: UsageOptions): ModeUsage {
   const n = opts.players ?? 2;
   const levels = Array.from({ length: n }, () => opts.level ?? 1) as never;
-  const mechs = rulesOf(createGame({ players: players(n), seed: 1, mode })).mechs;
-  const rows: AbilityRow[] = Object.entries(mechs).map(([v, def]) => ({
+  const rows: AbilityRow[] = Object.entries(RULESETS[mode].mechs).map(([v, def]) => ({
     value: Number(v),
     mech: def.name,
     ability: def.ability.name,

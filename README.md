@@ -166,7 +166,7 @@ All headless.
 | `npm run ability:usage` | How often the AI uses each ability |
 | `npm run test:deep` | The legal-move cross-check over many more games (minutes) |
 | `npm run hex:check` / `ground:check` | The hex board and the ground tiles in a real browser |
-| `npm run ui:check` / `replay:check` | Board choices, the crash screen, and looking back over a game, in Chrome |
+| `npm run ui:check` / `replay:check` | A contested objective, battles, the crash screen, and looking back over a game, in Chrome |
 | `npm run mobile:shots` / `mobile:play` | Phone and tablet layouts in emulated Chrome; whole games played by tapping |
 | `npm run pwa:check` | Install, offline and update behaviour of the home-screen app |
 | `npm run perf:probe` / `perf:zoom` | Timings on a throttled CPU (roughly a mid-range phone); fail on a step that does nothing or goes over budget, set on an M4 and catching main-thread stalls, not all jank |

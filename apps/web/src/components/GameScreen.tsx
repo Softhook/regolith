@@ -96,7 +96,7 @@ export function Game({
             {GAME_NAME}
           </button>
           <div className="topbar-map">
-            {game.mode === 'basic' && <span className="mode-badge mode-basic">{rulesOf(game).name}</span>}
+            {!cards && <span className="mode-badge mode-basic">{rulesOf(game).name}</span>}
             {game.board.mapName}
           </div>
           <div className="topbar-actions">

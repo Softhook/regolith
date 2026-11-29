@@ -21,7 +21,10 @@ export interface RuleSet {
   summary: string;
   /** The mode's cards; null means the mode has no cards, and so no research either. */
   cards: CardRules | null;
-  /** Each die value's mech: its name and ability (built in, or hooks). */
+  /**
+   * Each die value's mech: its name and ability (built in, or hooks). The same in both modes, but reached through
+   * the rule set so this module needn't import the abilities, which use the whole engine (see `ruleSets` below).
+   */
   mechs: MechTable;
 }
 

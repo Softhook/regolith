@@ -130,7 +130,6 @@ function supported(state: GameState, player: PlayerId, self: string, spaces: Cel
 }
 
 export const SKILL_RULES: Record<SkillEffect, SkillRule> = {
-  // shared / community skills
   'tune-up': { movement: 1 },
   'final-push': { activated: 'finalPush' },
   'science-survey': { startOfTurn: () => ({ research: 2 }) },
@@ -172,7 +171,7 @@ export const SKILL_RULES: Record<SkillEffect, SkillRule> = {
   'strategic-plan': { storeTactics: true },
   'stolen-flag': { takeOverAt: 4, stolenOnDestroy: true },
   'signal-jammer': { disableSkillOnDestroy: true },
-  // Regolith's own Science, in Science's place
+  // Regolith's own Science, in Pioneering's place: Research moves the sum.
   science: { claim: { spendResearch: true } },
   'unstable-reactor': { combat: { destroyBoth: true } },
 };

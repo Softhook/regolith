@@ -12,7 +12,7 @@
  *
  * The games are played on the fast cores (pool.ts); the results are the same with any number of jobs.
  *
- *   npm run selfplay:cards -- [games=50] [mode=community|original] [level=1] [jobs=fast cores]
+ *   npm run selfplay:cards -- [games=50] [mode=regolith] [level=1] [jobs=fast cores]
  *
  * Any argument may be given by name instead, in any order: `--level=3` (args.ts).
  */
