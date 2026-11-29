@@ -5,6 +5,7 @@ import {
   actor,
   apply,
   createGame,
+  emptyTurn,
   legalActions,
   type Action,
   type Cell,
@@ -12,7 +13,6 @@ import {
   type GameState,
   type PlayerId,
 } from '../src';
-import { emptyTurn } from '../src/core';
 
 export const players = (n: number) => Array.from({ length: n }, (_, i) => ({ name: `P${i}`, color: '#fff', ai: true }));
 

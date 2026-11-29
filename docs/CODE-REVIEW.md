@@ -73,7 +73,9 @@ nothing records which rules the game was started with. `PROTOCOL`
 ([protocol.ts:8](../packages/online/src/protocol.ts#L8)) is bumped only when the posts change or replay
 differently (it is 3 since the cards' rename, 2026-11-11), not for a change of rule; `GameState.version`
 changes only with the state's shape (it is 2 since its optional fields got defaults, 2026-11-29), which drops
-local saves but not online games, and the `create` post carries no engine version. After a deploy that changes a
+local saves, and the `create` post carries no engine version. A new shape doesn't stop an online game, but it
+changes the hash of every position (`stateHash`, the `h` each move carries): a game in progress across the
+change shows "Out of sync" from its first older move until the player it names moves again. After a deploy that changes a
 rule, the new build replays old moves under the new rules. The game stops at the first move that is now
 refused, and anything after it disappears.
 
