@@ -18,7 +18,7 @@ import {
 } from '@regolith/engine';
 import { sfx } from '../audio/effects';
 import { highlightsFor, noHighlights } from './highlights';
-import { claimTap, legalFor, NO_LEGAL } from './legal';
+import { claimAction, legalFor, NO_LEGAL } from './legal';
 import type { Dispatch } from './useGame';
 
 export type Sel =
@@ -34,8 +34,6 @@ export type Sel =
   | { kind: 'advanceSkill'; die: string }
   | { kind: 'kineticShunt'; die: string }
   | { kind: 'kineticShuntBarrier'; from: Cell }
-  // An objective that can be claimed in more than one way, waiting for the player to choose how.
-  | { kind: 'claim'; objective: number }
   // `advanceSkill`: a 1-space carry using the Advance skill instead of a Move action.
   | { kind: 'carryPassenger'; die: string; advanceSkill?: boolean }
   | { kind: 'carryDest'; die: string; passenger: string; advanceSkill?: boolean }
@@ -56,7 +54,7 @@ export function useController(game: GameState, dispatch: Dispatch, mine: (p: Pla
   useEffect(() => setSel(NONE), [pendingSig]);
   // Drop a selection that is no longer valid (mech destroyed, already moved…).
   useEffect(() => {
-    if (sel.kind === 'none' || sel.kind === 'claim' || sel.kind === 'kineticShuntBarrier') return;
+    if (sel.kind === 'none' || sel.kind === 'kineticShuntBarrier') return;
     const d = game.dice.find((x) => x.id === sel.die);
     if (d?.loc.zone !== (sel.kind === 'salvage' ? 'salvageYard' : 'board')) setSel(NONE);
   }, [game, sel]);
@@ -194,12 +192,11 @@ export function useController(game: GameState, dispatch: Dispatch, mine: (p: Pla
       if (hl.tone === 'start') dispatch({ type: 'placeStart', objective: id });
       else if (hl.tone === 'takeOver') dispatch({ type: 'takeOver', objective: id });
       else if (hl.tone === 'claim') {
-        const tap = claimTap(legal, id);
-        if (tap === 'choose') select({ kind: 'claim', objective: id });
-        else if (tap) dispatch(tap);
+        const claim = claimAction(legal, id);
+        if (claim) dispatch(claim);
       }
     },
-    [human, highlights, legal, dispatch, select],
+    [human, highlights, legal, dispatch],
   );
 
   return { sel, select, highlights, legal, attacks, routes, onDie, onCell, onObjective, human, actionPhase, mine };

@@ -34,8 +34,9 @@ Regolith started as the Community Edition of Quantum and has moved away from it.
 | **Current** | The **5 Sniper** replaces Community's diagonal Manoeuvre with **Shoot**: spend one action to attack the first enemy in a clear straight line (one out of each of its space's 6 sides) without advancing. Shooting is that mech's action for the turn. |
 | **Current** | **Contested perimeter** (§6.8, since 2026-10-21): an objective can't be claimed while an opponent's mech is in one of its perimeter positions. Friendly mechs never block, mechs beside the perimeter don't, and Take Over ignores it. |
 | **Current** | **Contested drop** (§6.8, since 2026-10-21): no dropping into an objective's perimeter while an opponent's mech is in it, by any route (Drop, Reinforcements, Infiltration), **except to your own home objective**. |
-| **Off** | **Over-claim** (§6.10): replacing an opponent's cube with a perimeter of exactly **12**. Off since 2026-10-21; `REGOLITH_OVER_CLAIM` in [rulesets.ts](../../packages/engine/src/rulesets.ts) turns it back on. |
+| **Dropped** | **Over-claim** (§6.10): replacing an opponent's cube with a perimeter of exactly **12**. Off from 2026-10-21, and taken out of the code on 2026-11-29. |
 | **Current** | The **6 Wisp** replaces Community's Free Reconfigure with **Barrier** (since 2026-10-24): once a turn, for no action and besides its move, it fires a barrier onto any empty space in a clear straight line out of a side of its space, at any distance (stopped as a shot is). A barrier is permanent and can't be destroyed: no mech moves into or through its space, drops onto it or shoots through it. It may sit in an objective's perimeter position, holding that space, but never counts towards a claim or contests the perimeter. There is no limit on how many barriers are on the map. |
+| **Dropped** | **Breakable barriers** (tried 2026-10-31, out of the code 2026-11-29): a mech destroys a barrier as its action, from beside it (`smash`) or like an attack from a space it could move to (`attack`). In self-play (`selfplay:stalls`, `selfplay:abilities`) lockouts fell from 6–7 % of turns to 0–2 %, and 4-player games with `attack` ran 11.9 rounds against 13.4, but 2-player games didn't change, about half the barriers survived, and the Barrier ability stayed worth about 50 % of wins under every rule. The slow barrier games had been the AI's fault (`PLANNING.walls`), not the rule's. The code is in git at `cb589db`. |
 | **Unchanged** | The 1 to 3 keep the abilities they had in Community, as the 1 Breacher (Free Attack), 2 Behemoth (Carry & Move) and 3 Tactician (Swap). The **4 Chameleon** keeps Community's Modify, as Change to 3 or 5. |
 
 Picket is active as the default zone-of-control rule for every mech rather than as the 4's ability. Contested perimeter (§6.8) is current. Beacon and every other rule below are **candidates**, not current rules.
@@ -79,7 +80,6 @@ through `rulesOf(state)` ([rules.ts](../../packages/engine/src/rules.ts)) and ne
 |---|---|---|
 | `cards` (Skills, Tactics, Reinforcements; with them the starting skill draft, peek and the Reinforcements pile) | none | Regolith's decks |
 | `mechs` | the mech table with Shoot, Barrier and zone of control | same |
-| `overClaim` (§6.10) | off | off |
 
 The actions per turn and the top of the Research track (`ACTIONS_PER_TURN`, `RESEARCH_LIMIT` in rules.ts), the
 maps (both modes play them all), the movement cap, contested orbit and contested deploy, the home shipyard,
@@ -493,8 +493,7 @@ enemy fleet. Requiring a clear orbit changes the dynamics:
    player, so there is one rule to remember.
 3. Does the blockade apply to **over-conquest**? *Proposed: yes* at first, and measure it. If
    over-conquest disappears from games, exempt it or let over-conquest ignore one blocker. *In the
-   end over-conquest was switched off with the blockade's arrival; the engine still blocks it when it is
-   turned back on.*
+   end over-conquest was switched off with the blockade's arrival, and later dropped (§6.10).*
 4. Softer variant if games stall: block only when the opponent has **at least as many ships** in
    orbit as the conqueror (orbital majority), rather than any single ship.
 
@@ -534,13 +533,10 @@ no ships on the board, ships in the scrapyard and nowhere to deploy.
 
 **Home shipyard (current since 2026-10-21).** Your home planet, the start planet you chose, isn't a
 normal planet: you may always deploy to it, contested or not. Opponents' ships in its orbit still stop
-*other* players conquering it. A home moves with the cube: when a player's last cube on their home
-leaves, Relocation takes the home to the planet the cube goes to, and a cube displaced by over-conquest
-takes it to another planet with their cube (the first in map order), or none if they have no other.
-Neither card is in Regolith today (Relocation is Classic's; over-conquest is off), so this only
-matters if they come in. `RuleSet.homeShipyard`; the home is `PlayerState.home`, set when the starting
-planet is chosen, moved by `cubeLeft` ([core.ts](../../packages/engine/src/core.ts)) and read through
-`homePlanet` ([queries/claim.ts](../../packages/engine/src/queries/claim.ts)).
+*other* players conquering it. A home moved with the cube while something could take a cube away
+(Relocation, which is Classic's, and over-conquest, dropped in §6.10); in Regolith nothing can, so the home
+stays the starting objective. It is `PlayerState.home`, set when the starting objective is chosen and read
+through `homeObjective` ([queries/claim.ts](../../packages/engine/src/queries/claim.ts)).
 
 Same games, with the home shipyard (*off* = no contested deploy; re-blocks at home in brackets):
 
@@ -611,7 +607,7 @@ prevent runaway leaders, or does losing ships to the scrapyard create too steep 
 
 ---
 
-### 6.10 Off: over-conquest, a sum of 12 to displace a cube
+### 6.10 Dropped: over-conquest (over-claim), a sum of 12 to displace a cube
 
 **Rule (off since 2026-10-21, `REGOLITH_OVER_CONQUEST`).** A player may conquer a planet that holds an opponent's cube by displacing that cube, whether or not the planet is full. A full planet is not locked out: this is the only way to take it. The requirement is one number to remember: the orbiting ships must sum to **exactly 12**, whatever the planet's printed value. (Doubling the value, 14 to 20, was tried first: those sums were too unlikely, and the AI almost never reached them.)
 - On a planet with room, the ordinary conquest (printed value) stays available; over-conquest is the alternative that takes an opponent's cube instead of a free location.
@@ -624,12 +620,11 @@ prevent runaway leaders, or does losing ships to the scrapyard create too steep 
 - **Massive fleet commitment.** Assembling a sum of 12 demands at least two heavy ships, usually three (e.g. 6 + 6, or 5 + 4 + 3), simultaneously holding orbital positions. Committing this much fleet power creates an operational bottleneck and leaves the conqueror vulnerable elsewhere, making over-conquest a major deliberate siege rather than an easy opportunistic capture.
 - **Target selection & diplomacy.** When multiple players share a full planet, the conqueror decides whose cube to eliminate, introducing tactical target selection.
 
-**Implementation status.** Built and switched off: `RuleSet.overConquest`, checked by `conquerCheck`,
-set from `REGOLITH_OVER_CONQUEST` in [rulesets.ts](../../packages/engine/src/rulesets.ts).
-Its scenarios in [regolith.test.ts](../../packages/engine/test/regolith.test.ts) run only while the
-flag is on. The UI and legal actions offer replacement targets; AI valuation and a dedicated
-orbit-requirement display remain possible follow-up work. Worth turning back on only if games under
-the blockade end with planets nobody can take.
+**Implementation status.** Built, switched off on 2026-10-21 (as `RuleSet.overClaim` by then), and taken out
+of the code on 2026-11-29. The last version with it is `cb589db` in git: the rule set's flag, the claim
+action's `replace` (whose cube to displace), a home objective moving with its last cube (`cubeLeft`), the
+claim-choice dialog, the AI's valuation and their tests. Worth bringing back only if games under the blockade
+end with objectives nobody can take.
 
 ---
 
@@ -764,8 +759,8 @@ The 4's Modify is still active; the 6's Free Reconfigure became Barrier (2026-10
   Stealthy. Your home planet's orbit is
   always open to you (home shipyard).
 - **Contested orbit**: only opponents' ships in the orbital positions block; Take Over ignores it (§6.8).
-- **Over-conquest** (off) is optional alongside an ordinary conquest when an opponent cube is present. It
-  requires an orbit sum of exactly 12 and returns the replaced cube to its owner's reserve.
+- **Over-conquest** (dropped, §6.10) was optional alongside an ordinary conquest when an opponent cube was
+  present. It required an orbit sum of exactly 12 and returned the replaced cube to its owner's reserve.
 
 Scenarios live in [regolith.test.ts](../../packages/engine/test/regolith.test.ts).
 
@@ -800,7 +795,7 @@ abilities or mode name.
 
 ```
 packages/engine/src/
-  rulesets.ts          Basic and Regolith: REGOLITH, BASIC, REGOLITH_DECKS, REGOLITH_OVER_CLAIM
+  rulesets.ts          Basic and Regolith: REGOLITH, BASIC, REGOLITH_DECKS
   mechs.ts             MechHooks, MechAbility, the BASE_MECHS table (which mech has which ability) and MECHS
   abilities/index.ts   the ability action, and the 1 to 4's built-in abilities (Free Attack, Carry, Swap, Change)
   abilities/picket.ts  Picket's hooks, applied to every mech as the zone-of-control rule
@@ -813,7 +808,6 @@ packages/engine/src/
 | Mode summary, cards | `REGOLITH` in [rulesets.ts](../../packages/engine/src/rulesets.ts) |
 | Actions per turn, the top of the Research track | `ACTIONS_PER_TURN`, `RESEARCH_LIMIT` in [rules.ts](../../packages/engine/src/rules.ts) |
 | Movement cap | `MAX_MOVEMENT` in [queries/movement.ts](../../packages/engine/src/queries/movement.ts) |
-| Over-claim on/off | `REGOLITH_OVER_CLAIM` in [rulesets.ts](../../packages/engine/src/rulesets.ts) |
 | Contested perimeter | `perimeterBlockers` in [queries/claim.ts](../../packages/engine/src/queries/claim.ts) |
 | Which mech has which ability, mech names | `BASE_MECHS` in [mechs.ts](../../packages/engine/src/mechs.ts) |
 | An ability's rules text, range, or hooks | Its file in [abilities/](../../packages/engine/src/abilities/) |

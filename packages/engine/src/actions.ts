@@ -18,7 +18,6 @@ import {
   spend,
   spendPeaceful,
   tally,
-  cubeLeft,
   type Handlers,
 } from './core';
 import { boardLoc, die } from './lookups';
@@ -79,17 +78,8 @@ export const actionHandlers = {
   },
   claim(s, a) {
     const t = requireActionPhase(s);
-    const check = claimCheck(s, t.player, a.objective, a.replace !== undefined);
+    const check = claimCheck(s, t.player, a.objective);
     if (!check.ok) fail(check.reason ?? 'Cannot claim');
-    if (check.replace) {
-      const owner = a.replace;
-      if (owner === undefined || !check.replace.includes(owner)) fail('Choose which opponent cube to displace');
-      const objective = s.board.objectives[a.objective];
-      objective.cubes.splice(objective.cubes.lastIndexOf(owner), 1);
-      s.players[owner].cubesLeft++;
-      cubeLeft(s, owner, a.objective);
-      log(s, `${name(s, t.player)} displaces ${name(s, owner)}'s cube.`, t.player, 'claim', [a.objective]);
-    }
     spend(s, 2);
     t.claimed = (t.claimed ?? 0) + 1;
     // Science: the research that moved the sum onto the target.

@@ -4,14 +4,12 @@ import type { Spot } from '../tile/geometry';
 import { polar, pts } from './core';
 import { KEEP } from './inks';
 import { H, type Part, type Drawn, placed, merged, disc, square, box, graded, glow, lamp, run } from './parts';
-import { hub, dish, tankFarm, containers, solar, silos } from './buildings';
-import { landingPad } from './craft';
+import { hub, dish } from './buildings';
 
 /**
  * The hard objectives' landmarks, each a site a map can be built round: the 11 a Ring Accelerator (the Mass
  * Driver), the 12 a Deep Space Array or an Atmosphere Plant, the 13 the Citadel. A tile names its own by its
- * `design` (set.ts), and the base (base.ts) draws it. The drafts they were picked from are kept: a launch
- * complex for the 11, and an alien dig and a drydock for the 13.
+ * `design` (set.ts `DESIGN_TILES`), and the base (base.ts) draws it.
  */
 
 /** A clear circle where something stands. */
@@ -79,97 +77,6 @@ const lattice = (s: number, light: string, height = 'rgb(250,120,210)'): Part =>
 };
 
 // ─────────────────────────────────────────────── 11 ───────────────────────────────────────────────
-
-/**
- * A heavy rocket stood on its pad, seen from above: a white core with a black interstage band, four strap-on
- * boosters round it, standing tall so its shadow runs long.
- */
-const heavyRocket = (): Part => {
-  const boosters = [45, 135, 225, 315].map((a) => polar(a, 10.5));
-  return {
-    heights:
-      boosters.map((b) => disc(b.x, b.y, 4.4, 'rgb(250,170,220)')).join('') +
-      disc(0, 0, 8.2, 'rgb(255,170,235)') +
-      disc(0, 0, 4.5, 'url(#rg-nose)'),
-    tint: boosters.map((b) => disc(b.x, b.y, 4.6, '#ecebe6')).join('') + disc(0, 0, 8.4, '#f2f2ee'),
-    paint:
-      `<circle r="6.4" fill="none" stroke="#25272a" stroke-width="1.8" opacity="0.9"/>` +
-      boosters.map((b) => disc(b.x, b.y, 1.6, '#25272a', ' opacity="0.8"')).join('') +
-      disc(-2.4, -2.4, 2.2, '#fff', ' opacity="0.6" filter="url(#rg-soft1)"') +
-      // Oxygen boiling off.
-      KEEP(glow(6, -9, 9, '#ffffff', 0.35, 'rg-soft6')),
-  };
-};
-
-/**
- * 11, Launch Complex: the hub is the launch control blockhouse. Out one way a round launch mount holds a heavy
- * rocket beside its service tower, its swing arms reaching to it, and from under the mount a flame trench, sunk and
- * soot-black, runs off the tile. Fuel tanks and the rest go round
- * the other ways.
- */
-function launch(k: Kit): Drawn {
-  const { r, pads, taken } = k;
-  const a = r.pick([-90, -150, -30]);
-  const pad = polar(a, 64);
-  const out = polar(a, 1);
-  const side = polar(a + 90, 1);
-  // The trench runs out sideways, along the tile, the tower on the other side.
-  const tower = { x: pad.x - side.x * 25, y: pad.y - side.y * 25 };
-  const trenchEnd = { x: pad.x + side.x * 56, y: pad.y + side.y * 56 };
-  taken.push({ ...pad, r: 34 }, { ...tower, r: 9 }, { ...trenchEnd, r: 22 });
-  const trench = `M${n(pad.x)},${n(pad.y)} L${n(trenchEnd.x)},${n(trenchEnd.y)}`;
-  return merged([
-    ...[
-      {
-        grade:
-          graded(pad.x, pad.y, 40) +
-          // The flame trench, sunk, with a fan of scorch where it comes out.
-          `<path d="${trench}" stroke="rgb(70,120,40)" stroke-width="15" stroke-linecap="square"/>` +
-          disc(trenchEnd.x + side.x * 14, trenchEnd.y + side.y * 14, 26, 'rgb(112,150,40)', ' filter="url(#rg-soft6)"'),
-        // Its concrete lips stand up either side, the trench black between them.
-        heights: `<path d="${trench}" stroke="${H.apron}" stroke-width="21" stroke-linecap="square"/><path d="${trench}" stroke="rgb(60,130,30)" stroke-width="13" stroke-linecap="square"/>`,
-        tint: `<path d="${trench}" stroke="#a59c90" stroke-width="21" stroke-linecap="square"/>`,
-        paint:
-          `<path d="${trench}" stroke="#0d0a08" stroke-width="12" opacity="0.85" stroke-linecap="square"/>` +
-          `<path d="${trench}" stroke="#F2B233" stroke-width="0.8" stroke-dasharray="4 3" opacity="0.6" transform="translate(${n(out.x * 9)},${n(out.y * 9)})"/>` +
-          disc(trenchEnd.x + side.x * 14, trenchEnd.y + side.y * 14, 24, '#140e0a', ' opacity="0.55" filter="url(#rg-soft6)"'),
-      },
-      // The mount: a deck of concrete, scorched in the middle, a hazard ring round it.
-      {
-        heights: disc(pad.x, pad.y, 31, H.apron) + disc(pad.x, pad.y, 29.5, 'url(#rg-scorch)'),
-        tint:
-          disc(pad.x, pad.y, 31, '#a59c90') +
-          `<circle cx="${n(pad.x)}" cy="${n(pad.y)}" r="25" fill="none" stroke="#F2B233" stroke-width="1.6" stroke-dasharray="5 3"/>`,
-        paint:
-          `<circle cx="${n(pad.x)}" cy="${n(pad.y)}" r="29" fill="none" stroke="#2a2d30" stroke-width="0.5" opacity="0.5"/>` +
-          [0, 90, 180, 270].map((d) => lamp(pad.x + polar(a + 45 + d, 27).x, pad.y + polar(a + 45 + d, 27).y, '#ff3b2a')).join(''),
-      },
-      // Swing arms from the tower to the rocket.
-      ...[-5, 5].map((s) =>
-        run(
-          { x: tower.x + out.x * s, y: tower.y + out.y * s },
-          { x: pad.x - side.x * 10 + out.x * s, y: pad.y - side.y * 10 + out.y * s },
-          1.6,
-          '#c8321f',
-          'rgb(235,120,205)',
-        ),
-      ),
-      placed(tower.x, tower.y, lattice(15, '#ff3b2a'), a),
-      placed(pad.x, pad.y, heavyRocket(), r.range(0, 90), 1.35),
-    ].map(kept),
-    ...k.outskirts(
-      32,
-      [
-        annex(2, [0.7, 0.8], k.tube(3, '#f2ad2c'), tankFarm, 1),
-        annex(1, [0.6, 0.75], k.tube(2, '#8d969c'), () => dish('#ffcf4a'), 1.2),
-        annex(0.8, [0.6, 0.78], k.tube(2.5, '#8d969c'), containers, 1.4),
-      ],
-      [a],
-    ),
-    hub(pads, '#3a3836', H.deck, '#ff7a1a', { tint: '#c9c2b4' }, { tint: '#E0703A', band: ['#a8441a', 0.8] }),
-    ...k.around(34, '#ffcf4a'),
-  ]);
-}
 
 /**
  * 11, Ring Accelerator: the Mass Driver wound into a loop. A ring track round the hub, its coils glowing
@@ -338,91 +245,6 @@ function air(k: Kit): Drawn {
 
 // ─────────────────────────────────────────────── 13 ───────────────────────────────────────────────
 
-const VIOLET = '#9a5cff';
-
-/** A rounded rectangle path `w` by `h` round the origin. */
-const rounded = (w: number, h: number, rx: number) => box(0, 0, w, h, rx, 'FILL');
-
-/**
- * 13, The Dig: an excavation stepped down in benches round something buried long before the bases: a great
- * ring of dark stone half out of the ground, glyphs along it and a violet light in it. The hub stands on a
- * scaffold bridge across the dig, floodlights at its corners, string lines over its floor and spoil heaped by it.
- */
-function dig(k: Kit): Drawn {
-  const { r, pads, taken } = k;
-  const turn = r.range(-12, 12);
-  const [W, Hh, up] = [150, 140, -22];
-  const ringAt = turned({ x: 0, y: -46 }, turn);
-  taken.push({ x: 0, y: 0, r: 92 });
-  const benches = [0, 1, 2, 3].map((i) => ({ w: W - i * 22, h: Hh - i * 22, red: 118 - i * 16 }));
-  const corners = [
-    [-1, -1],
-    [1, -1],
-    [1, 1],
-    [-1, 1],
-  ].map(([sx, sy]) => turned({ x: (sx * (W + 10)) / 2, y: up + (sy * (Hh + 10)) / 2 }, turn));
-  const glyphs = Array.from({ length: 22 }, (_, i) => i * 16.4).map((a) => polar(a, 30));
-  // The ring, all of it showing but where the dig's wall still buries it.
-  const arc = (rr: number) => {
-    const [p, q] = [polar(-60, rr), polar(-120, rr)];
-    return `M${n(p.x)},${n(p.y)} A${rr},${rr} 0 1 1 ${n(q.x)},${n(q.y)}`;
-  };
-  const strings = [-1, 0, 1]
-    .map((i) => `M${-W / 2 + 22},${up + i * 26} H${W / 2 - 22} M${i * 30},${up - Hh / 2 + 22} V${up + Hh / 2 - 22}`)
-    .join(' ');
-  const spoil = [polar(turn + 160, 100), polar(turn + 20, 100)];
-  return merged([
-    ...[
-      {
-        grade:
-          `<g transform="rotate(${n(turn)})">` +
-          benches
-            .map((b, i) =>
-              rounded(b.w, b.h, 10 - i * 2)
-                .replace('FILL', `rgb(${b.red},${150 + i * 20},${130 - i * 10})`)
-                .replace('<rect', `<rect transform="translate(0,${up + i * 4})"`),
-            )
-            .join('') +
-          `</g>` +
-          spoil.map((s) => disc(s.x, s.y, 16, 'rgb(150,140,150)', ' filter="url(#rg-soft6)"')).join(''),
-        paint: `<g transform="rotate(${n(turn)})"><path d="${strings}" stroke="#f2e8c8" stroke-width="0.4" opacity="0.55"/></g>`,
-      },
-      // The ring: dark stone, half buried, lit from inside.
-      placed(ringAt.x, ringAt.y, {
-        grade: disc(0, 0, 24, 'rgb(60,170,90)', ' filter="url(#rg-soft3)"'),
-        heights: `<path d="${arc(30)}" fill="none" stroke="rgb(165,170,140)" stroke-width="10"/>`,
-        tint: `<path d="${arc(30)}" fill="none" stroke="#2a2438" stroke-width="10.5"/>`,
-        paint: KEEP(
-          glow(0, 0, 28, '#6a2cff', 0.55, 'rg-soft6') +
-            glow(0, 0, 12, '#d6b8ff', 0.4) +
-            glyphs.map((g) => disc(g.x, g.y, 1.1, '#e2ccff', ' opacity="0.9"')).join('') +
-            `<path d="${arc(30)}" fill="none" stroke="${VIOLET}" stroke-width="3" opacity="0.35" filter="url(#rg-soft1)" style="mix-blend-mode: screen"/>`,
-        ),
-      }),
-      // The bridge the hub stands on, across the dig.
-      placed(
-        0,
-        0,
-        {
-          heights: box(0, 0, W + 16, 20, 1, 'rgb(225,140,200)'),
-          tint: box(0, 0, W + 16, 20.5, 1, '#c9a227'),
-          paint: `<path d="${Array.from({ length: 16 }, (_, i) => `M${-W / 2 - 8 + i * 10.5},-10 l10.5,20 M${-W / 2 - 8 + i * 10.5},10 l10.5,-20`).join(' ')}" stroke="#5b3a08" stroke-width="0.6" opacity="0.6"/>`,
-        },
-        turn,
-      ),
-      ...corners.map((c) =>
-        placed(c.x, c.y, {
-          heights: disc(0, 0, 3.5, 'rgb(250,120,210)'),
-          tint: disc(0, 0, 3.8, '#e9ecee'),
-          paint: KEEP(glow(-c.x * 0.25, -c.y * 0.25, 22, '#fff1d0', 0.28, 'rg-soft6')) + lamp(0, 0, '#fff1d0'),
-        }),
-      ),
-    ].map(kept),
-    hub(pads, '#3a3836', 'rgb(240,160,215)', VIOLET, { tint: '#c9c2b4' }, { tint: VIOLET, band: ['#5a2fb0', 0.8] }),
-    ...k.around(92, '#b07bff'),
-  ]);
-}
-
 /**
  * 13, The Citadel: a command bunker inside a hexagonal blast wall, the hub in its sunk courtyard. Gun turrets
  * stand on three of its corners, a radar on another, a gate on the side away from the number, and a ring of
@@ -487,87 +309,10 @@ function citadel(k: Kit): Drawn {
   ]);
 }
 
-/**
- * 13, The Drydock: a spacecraft being built in a dock cut into the ground, its bow plated and its stern still bare
- * ribs, a gantry crane across it on rails, welders' sparks along it. The hub is the dock's control deck beside
- * it.
- */
-function drydock(k: Kit): Drawn {
-  const { r, pads, taken } = k;
-  const turn = r.pick([-20, -10, 0, 160, 170]);
-  const [L, Wd] = [150, 40];
-  const c = turned({ x: 0, y: -52 }, turn);
-  taken.push({ ...c, r: 0 });
-  for (let x = -L / 2; x <= L / 2; x += 20) taken.push({ ...turned({ x, y: -52 }, turn), r: 30 });
-  const hull = `M${L / 2 - 4},0 C${L / 2 - 14},${-Wd / 2} ${L / 4},${-Wd / 2} 0,${-Wd / 2} L${-L / 2 + 14},${-Wd / 2 + 2} L${-L / 2 + 8},${-Wd / 2 + 6} L${-L / 2 + 8},${Wd / 2 - 6} L${-L / 2 + 14},${Wd / 2 - 2} L0,${Wd / 2} C${L / 4},${Wd / 2} ${L / 2 - 14},${Wd / 2} ${L / 2 - 4},0 Z`;
-  const bow = `M0,${-Wd / 2} C${L / 4},${-Wd / 2} ${L / 2 - 14},${-Wd / 2} ${L / 2 - 4},0 C${L / 2 - 14},${Wd / 2} ${L / 4},${Wd / 2} 0,${Wd / 2} Z`;
-  const ribs = Array.from({ length: 9 }, (_, i) => -L / 2 + 14 + i * 7);
-  const plates = Array.from({ length: 8 }, (_, i) => 10 + i * 7.5);
-  const crane = r.range(-L / 3, L / 3);
-  const sparks = Array.from({ length: 4 }, () => ({ x: r.range(-L / 2 + 10, L / 3), y: r.pick([-1, 1]) * r.range(Wd / 2 - 6, Wd / 2) }));
-  const vessel: Part = {
-    grade: box(0, 0, L + 26, Wd + 28, 6, H.graded, ' filter="url(#rg-soft3)"') + box(0, 0, L + 16, Wd + 18, 4, 'rgb(100,180,110)'),
-    heights:
-      // Crane rails along the dock's sides, then the hull.
-      [-1, 1].map((s) => box(0, s * (Wd / 2 + 6), L + 12, 2, 0.5, H.pipe)).join('') +
-      `<path d="${hull}" fill="rgb(175,150,190)"/>` +
-      `<path d="${bow}" fill="rgb(232,150,212)"/>` +
-      ribs.map((x) => box(x, 0, 2, Wd - 6, 1, 'rgb(225,150,210)')).join('') +
-      box(-L / 4, 0, L / 2 - 14, 3, 1, 'rgb(225,150,210)') +
-      // The engines at the stern.
-      [-10, 0, 10].map((y) => disc(-L / 2 + 4, y, 5, 'rgb(200,130,190)')).join(''),
-    tint:
-      [-1, 1].map((s) => box(0, s * (Wd / 2 + 6), L + 12, 2.4, 0.5, '#4a4640')).join('') +
-      `<path d="${hull}" fill="#1e2022"/>` +
-      `<path d="${bow}" fill="#d8d4cc"/>` +
-      ribs.map((x) => box(x, 0, 2.2, Wd - 6, 1, '#b8b2a6')).join('') +
-      box(-L / 4, 0, L / 2 - 14, 3.2, 1, '#b8b2a6') +
-      [-10, 0, 10].map((y) => disc(-L / 2 + 4, y, 5.2, '#3a3a44')).join(''),
-    paint:
-      plates.map((x) => `<path d="M${x},${-Wd / 2 + 3} V${Wd / 2 - 3}" stroke="#1e2426" stroke-width="0.35" opacity="0.4"/>`).join('') +
-      `<path d="M${L / 2 - 30},-4 H${L / 2 - 10} M${L / 2 - 30},4 H${L / 2 - 10}" stroke="#9fd8ff" stroke-width="1.4" opacity="0.7"/>` +
-      `<path d="M0,0 H${L / 2 - 8}" stroke="#c8321f" stroke-width="1.2" opacity="0.7"/>` +
-      KEEP(sparks.map((s) => glow(s.x, s.y, 4, '#ffb347', 0.9, 'rg-soft1') + disc(s.x, s.y, 0.8, '#ffffff')).join('')),
-  };
-  const gantry: Part = {
-    heights: box(crane, 0, 8, Wd + 18, 1, 'rgb(250,120,210)') + square(crane, 4, 6, 1, 'rgb(255,130,220)'),
-    tint: box(crane, 0, 8.5, Wd + 18.5, 1, '#d9a020'),
-    paint:
-      `<path d="M${crane - 4},${-Wd / 2 - 9} L${crane + 4},${Wd / 2 + 9} M${crane + 4},${-Wd / 2 - 9} L${crane - 4},${Wd / 2 + 9}" stroke="#5b3a08" stroke-width="0.5" opacity="0.6"/>` +
-      lamp(crane, -Wd / 2 - 7, '#ffcf4a') +
-      lamp(crane, Wd / 2 + 7, '#ffcf4a'),
-  };
-  return merged([
-    ...[
-      placed(c.x, c.y, merged([vessel, gantry]), turn),
-      run({ x: 0, y: -15 }, turned({ x: 0, y: -52 + Wd / 2 + 8 }, turn), 5, '#8d969c'),
-    ].map(kept),
-    ...k.outskirts(
-      32,
-      [
-        annex(1.2, [0.7, 0.8], k.tube(3, '#8d969c'), (rr) => landingPad(rr, '#ffcf4a'), 1.15),
-        annex(1, [0.6, 0.78], k.tube(2.5, '#8d969c'), containers, 1.5),
-        annex(0.8, [0.6, 0.78], k.tube(2.5, '#8d969c'), solar, BIG, true),
-        annex(0.6, [0.6, 0.78], k.tube(2.5, '#8d969c'), silos, BIG, true),
-      ],
-      [turn - 90, turn - 150, turn - 30],
-    ),
-    hub(pads, '#3a3836', H.deck, '#ffcf4a', { tint: '#c9c2b4' }, { tint: '#d9a020', band: ['#8a6a1c', 0.8] }),
-    ...k.around(34, '#ffcf4a'),
-  ]);
-}
-
-/**
- * The landmarks by design name, and the number each is drawn for, each number's own first (set.ts
- * `LANDMARK_TILES` says which tile is which). The others are the drafts it was picked from (mood board
- * Landmarks), kept to draw by name.
- */
+/** The landmarks by design name, and the number each is drawn for, each number's own first (set.ts `DESIGN_TILES` says which tile is which). */
 export const LANDMARKS: Record<string, { number: number; draw: (k: Kit) => Drawn }> = {
   ring: { number: 11, draw: ring },
-  launch: { number: 11, draw: launch },
   array: { number: 12, draw: array },
   air: { number: 12, draw: air },
   citadel: { number: 13, draw: citadel },
-  dig: { number: 13, draw: dig },
-  drydock: { number: 13, draw: drydock },
 };

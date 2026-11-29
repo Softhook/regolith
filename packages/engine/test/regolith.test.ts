@@ -1,8 +1,8 @@
 /**
  * Regolith mode (docs/regolith/PROTOTYPING.md; rulesets.ts, mechs.ts, abilities/): Community Edition with every mech moving 3 (the 1 only 1),
  * zones of control (every mech pickets the spaces around it), a new ability for the 5 (Shoot), which
- * replaces Manoeuvre, a 6 that fires barriers, contested perimeters, and over-claim (a perimeter of 12) when
- * REGOLITH_OVER_CLAIM is on. The first block checks the two modes, Basic and Regolith.
+ * replaces Manoeuvre, a 6 that fires barriers, and contested perimeters. The first block checks the two modes, Basic
+ * and Regolith.
  *
  * Scenarios run on Lagado Planitia (hex), the basic map for 2 players, in axial cells (docs/HEX.md): a space's
  * sides are a row or column away, or (-1, +1) and (+1, -1). The middle 8 is at (6,4); row 7 runs clear from
@@ -32,7 +32,6 @@ import {
   moveOptions,
   baseMovement,
   mulberry32,
-  objectiveFreeSlots,
   rulesOf,
   RULESETS,
   mechsByIndex,
@@ -42,16 +41,14 @@ import {
   stopZone,
   tryApply,
   type Action,
-  type BarrierBreakRule,
   type GameMode,
   type GameState,
   MAPS,
   ACTIONS_PER_TURN,
   RESEARCH_LIMIT,
 } from '../src';
-import { cubeLeft } from '../src/core';
 import { beginPlay, settle } from '../src/turn';
-import { REGOLITH_DECKS, REGOLITH_OVER_CLAIM } from '../src/rulesets';
+import { REGOLITH_DECKS } from '../src/rulesets';
 import { barrier as barrierAbility, barrierTargets } from '../src/abilities/barrier';
 import { picket } from '../src/abilities/picket';
 import { shoot as shootAbility, shootTargets } from '../src/abilities/shoot';
@@ -127,7 +124,6 @@ describe('Regolith mode', () => {
       expect(m.world, m.id).toBeDefined();
     }
     expect(MAPS.map((m) => m.id)).toContain('chryse-planitia');
-    expect(regolith.overClaim).toBe(REGOLITH_OVER_CLAIM);
     expect(regolith.mechs[5].hooks).toEqual({ ...shootAbility.hooks, ...picket.hooks });
     expect(regolith.mechs[5].builtIn).toBeUndefined();
     expect(regolith.mechs[6].hooks).toEqual({ ...barrierAbility.hooks, ...picket.hooks });
@@ -563,60 +559,6 @@ describe('Barrier (6 Wisp)', () => {
   });
 });
 
-describe('breaking barriers (on trial: RuleSet.breakBarriers)', () => {
-  /** p0's `dice` with an opponent's barrier on (r, c), and the rule set to `rule` while `check` runs. */
-  const trial = (
-    rule: BarrierBreakRule | undefined,
-    dice: Record<string, [number, number, number]>,
-    [r, c]: [number, number],
-    check: (s: GameState) => void,
-  ) => {
-    const s = scenario(dice);
-    s.barriers = [{ r, c, owner: 1 }];
-    const rules = rulesOf(s);
-    const was = rules.breakBarriers;
-    rules.breakBarriers = rule;
-    try {
-      check(s);
-    } finally {
-      rules.breakBarriers = was;
-    }
-  };
-  const breaks = (s: GameState) =>
-    offered(s, 'breakBarrier').map((a) => (a.type === 'breakBarrier' ? `${a.die}>${a.cell.r},${a.cell.c}` : ''));
-
-  it('is off as the rules are', () => {
-    trial(undefined, { p0d0: [7, 3, 3] }, [7, 4], (s) => expect(breaks(s)).toEqual([]));
-  });
-
-  it('smash: a mech next to a barrier breaks it as its action, and stays put', () => {
-    trial('smash', { p0d0: [7, 2, 3] }, [7, 4], (s) => expect(breaks(s)).toEqual([]));
-    trial('smash', { p0d0: [7, 3, 3] }, [7, 4], (s) => {
-      expect(breaks(s)).toEqual(['p0d0>7,4']);
-      const next = apply(s, { type: 'breakBarrier', die: 'p0d0', cell: { r: 7, c: 4 } });
-      expect(next.barriers).toEqual([]);
-      expect(next.turn.actionsLeft).toBe(s.turn.actionsLeft - 1);
-      expect(at(next, 'p0d0').loc).toEqual({ zone: 'board', r: 7, c: 3 });
-      expect(offered(next, 'move').some((a) => 'die' in a && a.die === 'p0d0')).toBe(false);
-    });
-  });
-
-  it('attack: a mech moves up to the barrier and breaks it; a Sniper shoots it', () => {
-    trial('attack', { p0d0: [7, 2, 3] }, [7, 4], (s) => {
-      const next = apply(s, { type: 'breakBarrier', die: 'p0d0', cell: { r: 7, c: 4 } });
-      expect(next.barriers).toEqual([]);
-      expect(at(next, 'p0d0').loc).toEqual({ zone: 'board', r: 7, c: 3 });
-    });
-    trial('attack', { p0d0: [2, 5, 5] }, [7, 5], (s) => {
-      const next = apply(s, { type: 'breakBarrier', die: 'p0d0', cell: { r: 7, c: 5 } });
-      expect(next.barriers).toEqual([]);
-      expect(at(next, 'p0d0').loc).toEqual({ zone: 'board', r: 2, c: 5 });
-    });
-    // Out of a Tactician's reach down the same column.
-    trial('attack', { p0d0: [2, 5, 3] }, [7, 5], (s) => expect(breaks(s)).toEqual([]));
-  });
-});
-
 describe('contested perimeter', () => {
   /** p0's mechs making a free objective's number in its perimeter, and `enemy` (p1's mech) in another of its spaces or beside the perimeter. */
   const siege = (enemy: 'perimeter' | 'outside' | 'none' = 'perimeter') => {
@@ -663,24 +605,6 @@ describe('contested perimeter', () => {
     const check = claimCheck(s, 0, objective);
     expect(check.blocked).toBeUndefined();
     expect(check.reason).toMatch(/needs .*enemy mechs on the perimeter block it too \(3\)/);
-  });
-
-  it('blocks over-claim too, when that is on', () => {
-    const base = BASE.regolith;
-    const objective = base.board.objectives.find((q) => !q.start && q.capacity >= 2)!;
-    const [a, b, c] = perimeterSpaces(base.board, objective);
-    const s = scenario({ p0d0: [a.r, a.c, 6], p0d1: [b.r, b.c, 6], p1d0: [c.r, c.c, 3] });
-    s.board.objectives[objective.id].cubes = Array(objective.capacity).fill(1);
-    const rules = rulesOf(s) as { overClaim?: boolean };
-    const was = rules.overClaim;
-    rules.overClaim = true;
-    try {
-      expect(offered(s, 'claim')).toEqual([]);
-      at(s, 'p1d0').loc = { zone: 'salvageYard' };
-      expect(offered(s, 'claim')).toEqual([{ type: 'claim', objective: objective.id, replace: 1 }]);
-    } finally {
-      rules.overClaim = was;
-    }
   });
 });
 
@@ -735,23 +659,6 @@ describe('dropping to a contested objective', () => {
     expect(homeObjective(s, 1)).not.toBe(mine);
   });
 
-  describe('a home moves with the last cube on it', () => {
-    const elsewhere = (s: GameState) => s.board.objectives.find((q) => !q.start && !q.cubes.length)!;
-
-    it('to another of their objectives when over-claim displaces it, or nowhere', () => {
-      const s = structuredClone(BASE.regolith);
-      const home = homeObjective(s, 0)!.id;
-      const other = elsewhere(s).id;
-      s.board.objectives[other].cubes.push(0);
-      s.board.objectives[home].cubes = [];
-      cubeLeft(s, 0, home);
-      expect(homeObjective(s, 0)!.id).toBe(other);
-      s.board.objectives[other].cubes = [];
-      cubeLeft(s, 0, other);
-      expect(homeObjective(s, 0)).toBeUndefined();
-    });
-  });
-
   it('a home objective stays open while contested, so a player is never shut out', () => {
     const objective = home();
     const [a] = perimeterSpaces(BASE.regolith.board, objective);
@@ -766,49 +673,6 @@ describe('dropping to a contested objective', () => {
     expect(into(s, objective)).toBe(0);
     const theirs = homeObjective(s, 1)!;
     expect(claimCheck(s, 0, theirs.id).ok).toBe(false);
-  });
-});
-
-describe.runIf(REGOLITH_OVER_CLAIM)('over-claim', () => {
-  it('needs a sum of 12 and displaces a chosen opponent cube', () => {
-    const base = scenario({});
-    const objective = base.board.objectives.find((q) => q.cubes.length === 0)!;
-    const target = 12;
-    const spots = perimeterSpaces(base.board, objective);
-    const values: number[] = [];
-    for (let left = target; left > 0; left -= values[values.length - 1]) values.push(Math.min(6, left));
-    const placed: Record<string, [number, number, number]> = {};
-    values.forEach((v, i) => (placed[`p0d${i}`] = [spots[i].r, spots[i].c, v]));
-    const s = scenario(placed);
-    const p = s.board.objectives[objective.id];
-    while (objectiveFreeSlots(p) > 0) p.cubes.push(1);
-    const check = claimCheck(s, 0, p.id);
-    expect(check.target).toBe(target);
-    expect(check.ok).toBe(true);
-    expect(check.replace).toEqual([1]);
-    const before = s.players[1].cubesLeft;
-    const after = apply(s, { type: 'claim', objective: p.id, replace: 1 });
-    expect(after.players[1].cubesLeft).toBe(before + 1);
-    expect(after.board.objectives[objective.id].cubes.filter((c) => c === 0)).toHaveLength(1);
-    expect(after.board.objectives[objective.id].cubes.filter((c) => c === 1)).toHaveLength(p.cubes.length - 1);
-  });
-  it('is also offered on an objective with room, next to a plain claim', () => {
-    const base = scenario({});
-    const objective = base.board.objectives.find((q) => q.capacity >= 2)!;
-    const spots = perimeterSpaces(base.board, objective);
-    const values: number[] = [];
-    for (let left = 12; left > 0; left -= values[values.length - 1]) values.push(Math.min(6, left));
-    const placed: Record<string, [number, number, number]> = {};
-    values.forEach((v, i) => (placed[`p0d${i}`] = [spots[i].r, spots[i].c, v]));
-    const s = scenario(placed);
-    const p = s.board.objectives[objective.id];
-    p.cubes = [1];
-    expect(objectiveFreeSlots(p)).toBeGreaterThan(0);
-    expect(claimCheck(s, 0, p.id).ok).toBe(false);
-    expect(claimCheck(s, 0, p.id, true).ok).toBe(true);
-    expect(legalActions(s)).toContainEqual({ type: 'claim', objective: p.id, replace: 1 });
-    const after = apply(s, { type: 'claim', objective: p.id, replace: 1 });
-    expect(after.board.objectives[objective.id].cubes).toEqual([0]);
   });
 });
 

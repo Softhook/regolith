@@ -1,12 +1,12 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { CARD_CATEGORIES } from '@regolith/art';
-import { cardName, mechOf, card, die, rulesOf, salvageYard, type Action, type ActionOf, type GameState } from '@regolith/engine';
+import { cardName, mechOf, card, die, rulesOf, salvageYard, type GameState } from '@regolith/engine';
 import { SHORT, useMediaQuery } from '../game/useMediaQuery';
 import type { Dispatch } from '../game/useGame';
 import { useWarmCardImages } from '../art/useCardImages';
 import { CardView, CategoryIcon, categoryStyle } from './Card';
 import { CardArt } from './CardViewer';
-import { Dialog, Modal } from './Dialog';
+import { Modal } from './Dialog';
 import { Die3D } from './Die3D';
 import { cubeCount } from './board/EffectBox';
 import { AiTag } from './PlayerList';
@@ -276,49 +276,6 @@ function SetupRoll({ game, dispatch, player, rerolled }: { game: GameState; disp
         </button>
       </div>
     </Modal>
-  );
-}
-
-/**
- * How to claim an objective that offers more than one way: an empty place, or over-claim displacing
- * one opponent's cube (the claimer chooses whose). `options` are the legal `claim` actions for it.
- */
-export function ClaimChoice({
-  game,
-  options,
-  dispatch,
-  onClose,
-}: {
-  game: GameState;
-  options: ActionOf<'claim'>[];
-  dispatch: Dispatch;
-  onClose: () => void;
-}) {
-  const objective = game.board.objectives[options[0].objective];
-  const plain = options.some((a) => a.replace === undefined);
-  const pick = (a: Action) => {
-    if (dispatch(a)) onClose();
-  };
-  return (
-    <Dialog
-      title={`Claim objective ${objective.number}`}
-      subtitle={plain ? 'Take an empty place, or displace an opponent’s cube.' : 'The objective is full: choose whose cube to displace.'}
-      onClose={onClose}
-    >
-      <div className="modal-actions">
-        {options.map((a) =>
-          a.replace === undefined ? (
-            <button key="plain" className="btn btn-primary" onClick={() => pick(a)}>
-              Take an empty place
-            </button>
-          ) : (
-            <button key={a.replace} className="btn" style={{ borderColor: game.players[a.replace].color }} onClick={() => pick(a)}>
-              Displace {game.players[a.replace].name}’s cube
-            </button>
-          ),
-        )}
-      </div>
-    </Dialog>
   );
 }
 

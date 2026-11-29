@@ -1,7 +1,6 @@
 /** Cubes: claiming an objective, Take Over, and the home objective. */
 import { objectiveFreeSlots, perimeterSpaces } from '../board';
 import { dieAt } from '../lookups';
-import { rulesOf } from '../rules';
 import { skillRules } from '../skillRules';
 import type { Cell, Die, GameState, Objective, PlayerId } from '../types';
 
@@ -11,15 +10,13 @@ export interface ClaimCheck {
   target: number;
   mechs: Die[];
   reason?: string;
-  /** Over-claim: owners whose cube may be displaced. */
-  replace?: PlayerId[];
   /** Contested perimeter: the mechs make the sum, but opponents' mechs on the perimeter stop the claim. */
   blocked?: boolean;
   /** Research the claim spends to move the sum onto the target (Science). */
   research?: number;
 }
 
-/** The player's home objective: their starting objective, unless their cube there has left (`cubeLeft`). */
+/** The player's home objective: their starting objective. */
 export function homeObjective(state: GameState, player: PlayerId): Objective | undefined {
   const id = state.players[player].home;
   return id === undefined ? undefined : state.board.objectives[id];
@@ -32,14 +29,8 @@ export function perimeterBlockers(state: GameState, player: PlayerId, objective:
     .filter((d): d is Die => !!d && d.owner !== player);
 }
 
-/** The perimeter sum that displaces an opponent's cube, on any objective (PROTOTYPING.md §6.10). */
-const OVER_CLAIM_TARGET = 12;
-
-/**
- * Whether `player` may claim the objective. With `displace` (over-claim), the check is for taking
- * the place of an opponent's cube at a sum of 12 whatever the objective; on a full objective that is the only way.
- */
-export function claimCheck(state: GameState, player: PlayerId, objectiveId: number, displace = false): ClaimCheck {
+/** Whether `player` may claim the objective. */
+export function claimCheck(state: GameState, player: PlayerId, objectiveId: number): ClaimCheck {
   const objective = state.board.objectives[objectiveId];
   const own = objective.cubes.filter((x) => x === player).length;
   let target = objective.number;
@@ -51,13 +42,8 @@ export function claimCheck(state: GameState, player: PlayerId, objectiveId: numb
     reason,
   });
 
-  let replace: PlayerId[] | undefined;
-  if (objectiveFreeSlots(objective) <= 0 || displace) {
-    if (!rulesOf(state).overClaim) return fail('No empty cube location');
-    replace = [...new Set(objective.cubes.filter((x) => x !== player))];
-    if (!replace.length) return fail('No opponent cube to displace');
-    target = OVER_CLAIM_TARGET;
-  } else if (own > 0) {
+  if (objectiveFreeSlots(objective) <= 0) return fail('No empty cube location');
+  if (own > 0) {
     // Entanglement: only once you hold every objective that still has room.
     const blocked = state.board.objectives.some((p) => objectiveFreeSlots(p) > 0 && !p.cubes.includes(player));
     if (blocked) return fail('You already have a cube here');
@@ -85,7 +71,7 @@ export function claimCheck(state: GameState, player: PlayerId, objectiveId: numb
   if (research <= spendable) {
     if (blockers.length)
       return { ...fail(`Enemy mechs on the perimeter block it (${blockers.map((d) => d.value).join(', ')})`, all, sum), blocked: true };
-    return { ok: true, sum, target, mechs: all, replace, ...(research && { research }) };
+    return { ok: true, sum, target, mechs: all, ...(research && { research }) };
   }
   return fail(`Perimeter totals ${sum}, needs ${target}${blockade}`, all, sum);
 }

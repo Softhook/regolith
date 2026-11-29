@@ -53,10 +53,7 @@ function bruteForce(s: GameState, withCarry: boolean): Action[] {
   const mine = s.dice.filter((d) => d.owner === me);
   const onBoard = s.dice.filter((d) => d.loc.zone === 'board');
   const out: Action[] = [{ type: 'endTurn' }, { type: 'research' }, { type: 'standDown' }, { type: 'finalPush' }];
-  for (const p of s.board.objectives) {
-    out.push({ type: 'claim', objective: p.id });
-    for (const pl of s.players) if (pl.id !== me) out.push({ type: 'claim', objective: p.id, replace: pl.id });
-  }
+  for (const p of s.board.objectives) out.push({ type: 'claim', objective: p.id });
   for (const card of s.players[me].storedTactics ?? []) out.push({ type: 'strategicPlanPlay', card });
   for (const d of mine) {
     out.push(

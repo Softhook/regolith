@@ -23,14 +23,7 @@ export interface RuleSet {
   cards: CardRules | null;
   /** Each die value's mech: its name and ability (built in, or hooks). */
   mechs: MechTable;
-  /** A fully occupied objective can still be claimed by a perimeter summing to 12, displacing an opponent's cube (PROTOTYPING.md §6.10). */
-  overClaim?: boolean;
-  /** Mechs may destroy barriers, on trial in self-play (breakBarriers.ts); off in every mode. */
-  breakBarriers?: BarrierBreakRule;
 }
-
-/** How mechs break barriers (breakBarriers.ts): from where they stand, or like an attack. */
-export type BarrierBreakRule = 'smash' | 'attack';
 
 /**
  * A mode's cards. With them come a starting skill (draw 2, keep 1), peeking at a deck when taking the oldest

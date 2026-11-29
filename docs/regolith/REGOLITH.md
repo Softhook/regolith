@@ -48,8 +48,8 @@ changing the label:
   and online games under them are dropped.
 - PROTOTYPING.md stays the design log of the rules, retitled as Regolith's, and keeps the word "prototyping" for the work, not the mode.
 - **Kept apart, then split.** Regolith was kept apart from Cubic's modes until it left for this repository
-  (2026-10-27, [SPLIT.md](SPLIT.md)). The engine still asks the rule set (`cards`, `mechs`,
-  `overClaim`, …) rather than naming a mode.
+  (2026-10-27, [SPLIT.md](SPLIT.md)). The engine still asks the rule set (`cards`, `mechs`)
+  rather than naming a mode.
 - **Other versions online.** A browser that gets an invite for a game it can't start (made by a version with
   other modes, maps or protocol) says so and asks both players to reload, rather than "Game not found".
 

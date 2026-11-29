@@ -1,6 +1,6 @@
 /**
- * Checks, in Chrome, the screens a unit test can't render: choosing how to claim an objective, the manual's
- * maps drawn only as they're reached, and the crash screen (components/ErrorBoundary.tsx). Exits with 1 when one of them doesn't work.
+ * Checks, in Chrome, the screens a unit test can't render: a contested objective, battles waiting or not for the
+ * human, the manual's maps drawn only as they're reached, and the crash screen (components/ErrorBoundary.tsx). Exits with 1 when one of them doesn't work.
  *
  *   npm run ui:check                         # starts its own dev server
  *   npm run ui:check -- --url http://…/      # or checks a running dev server
@@ -10,7 +10,7 @@
  */
 import { mkdirSync } from 'node:fs';
 import type { Page } from 'playwright';
-import { apply, legalActions, perimeterSpaces, RULESETS, type GameState } from '../packages/engine/src';
+import { apply, perimeterSpaces, type GameState } from '../packages/engine/src';
 import { arrange, quickStart } from '../packages/engine/test/helpers';
 import { devServer, finish, launchChrome, playUrl, succeeds } from './mobile-common';
 
@@ -19,24 +19,6 @@ mkdirSync(OUT, { recursive: true });
 
 const load = (page: Page, state: unknown) => page.evaluate((st) => window.__game.load(st as GameState), state);
 const cubesOn = (page: Page, objective: number) => page.evaluate((id) => window.__game.state().board.objectives[id].cubes, objective);
-
-/** A Regolith position where the player to move can claim a full objective by displacing either opponent's cube. */
-function overClaim() {
-  let s: GameState = quickStart(3, 1, 'regolith');
-  const me = s.turn.player;
-  const objective = s.board.objectives.find((p) => !p.cubes.length && p.capacity >= 2)!;
-  const [a, b] = perimeterSpaces(s.board, objective);
-  s = arrange(s, { [`p${me}d0`]: [a.r, a.c, 6], [`p${me}d1`]: [b.r, b.c, 6] });
-  const others = [0, 1, 2].filter((p) => p !== me);
-  const target = s.board.objectives[objective.id];
-  for (let i = 0; i < target.capacity; i++) {
-    target.cubes.push(others[i % 2]);
-    s.players[others[i % 2]].cubesLeft--;
-  }
-  s.players.forEach((p) => (p.ai = false));
-  s.turn.actionsLeft = 3;
-  return { s, objective: target, me, victim: others[1] };
-}
 
 /** A Regolith hex position where the player to move has a free objective's sum on the perimeter, but an enemy mech in it too (contested perimeter). */
 function contested() {
@@ -82,30 +64,6 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 860 }, reducedMotion: 'reduce' });
   await page.goto(playUrl(base, { play: 'regolith', players: 3 }));
   await page.waitForFunction(() => '__game' in window);
-
-  // Over-claim with two opponents' cubes: the player chooses whose to displace (only while Regolith plays it).
-  if (RULESETS.regolith.overClaim) {
-    const { s, objective, me, victim } = overClaim();
-    if (legalActions(s).filter((x) => x.type === 'claim' && x.objective === objective.id).length !== 2)
-      fail('the position does not offer two over-claims');
-    await load(page, s);
-    await page.click(`.objective-hit[data-r="${objective.r}"][data-c="${objective.c}"]`);
-    const dialog = page.getByRole('dialog', { name: `Claim objective ${objective.number}` });
-    await dialog.waitFor({ timeout: 5000 }).catch(() => fail('tapping the objective opens no "Claim objective" dialog'));
-    await page.waitForTimeout(400);
-    await page.screenshot({ path: `${OUT}/claim-choice.png` });
-    const name = s.players[victim].name;
-    await dialog
-      .getByRole('button', { name: `Displace ${name}’s cube` })
-      .click({ timeout: 5000 })
-      .catch(() => fail(`no "Displace ${name}’s cube" button`));
-    await dialog.waitFor({ state: 'detached', timeout: 5000 }).catch(() => fail('the dialog stays open after choosing'));
-    const after = await cubesOn(page, objective.id);
-    const count = (cubes: number[], p: number) => cubes.filter((c) => c === p).length;
-    if (count(after, victim) !== count(objective.cubes, victim) - 1 || count(after, me) !== 1) {
-      fail(`displacing ${name}: the objective's cubes went from ${JSON.stringify(objective.cubes)} to ${JSON.stringify(after)}`);
-    } else console.log(`✓ over-claim: chose ${name}'s cube, and it was displaced`);
-  } else console.log('- over-claim: off in Regolith (RuleSet.overClaim), not checked');
 
   // Contested perimeter: the objective is marked blocked, and tapping it says why instead of claiming.
   {

@@ -266,17 +266,10 @@ function claimPotential(ctx: Ctx, p: PlayerId): { total: number; best: number } 
 
 function objectivePotential(ctx: Ctx, p: PlayerId, objective: Objective): number {
   const { s } = ctx;
-  const full = objectiveFreeSlots(objective) <= 0;
-  // A full objective is only open by over-claim, displacing an opponent's cube.
-  if (full && (!rulesOf(s).overClaim || !objective.cubes.some((x) => x !== p))) return 0;
+  if (objectiveFreeSlots(objective) <= 0) return 0;
   // An objective with my cube is only open again through Entanglement.
-  if (!full && objective.cubes.includes(p) && s.board.objectives.some((q) => objectiveFreeSlots(q) > 0 && !q.cubes.includes(p))) return 0;
-  let check = claimCheck(s, p, objective.id);
-  // An objective with room can also be over-claimed, if the perimeter already makes the 12.
-  if (!check.ok && !full && rulesOf(s).overClaim) {
-    const over = claimCheck(s, p, objective.id, true);
-    if (over.ok) check = over;
-  }
+  if (objective.cubes.includes(p) && s.board.objectives.some((q) => objectiveFreeSlots(q) > 0 && !q.cubes.includes(p))) return 0;
+  const check = claimCheck(s, p, objective.id);
   const mover = ctx.mover === p;
   // The others move first: any perimeter mech they destroy breaks the sum.
   const safe = () => check.mechs.reduce((a, d) => a * (1 - (ctx.kill.get(d.id) ?? 0)), 1);

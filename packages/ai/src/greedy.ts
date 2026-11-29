@@ -12,7 +12,6 @@ import {
   mulberry32,
   perimeterSpaces,
   objectiveFreeSlots,
-  rulesOf,
   mechOf,
   mechsOnBoard,
   tryApply,
@@ -218,16 +217,15 @@ function claimPotential(s: GameState, p: PlayerId): number {
   const values: number[] = [];
   const myMechs = mechsOnBoard(s, p);
   for (const objective of s.board.objectives) {
-    const full = objectiveFreeSlots(objective) <= 0;
-    if (full ? !rulesOf(s).overClaim || !objective.cubes.some((x) => x !== p) : objective.cubes.includes(p)) continue;
+    if (objectiveFreeSlots(objective) <= 0 || objective.cubes.includes(p)) continue;
     const slots = perimeterSpaces(s.board, objective);
     const onPerimeter = slots.map((c) => dieAt(s, c)).filter((d) => d?.owner === p);
     const sum = onPerimeter.reduce((a, d) => a + d!.value, 0);
     const empty = slots.filter((c) => isEmptySpace(s, c)).length;
-    const target = full ? 12 : objective.number;
+    const target = objective.number;
     let v: number;
     const check = claimCheck(s, p, objective.id);
-    if (check.ok || (!full && claimCheck(s, p, objective.id, true).ok)) v = 320;
+    if (check.ok) v = 320;
     // Contested perimeter: the sum is made, but enemy mechs on the perimeter have to be destroyed first.
     else if (check.blocked) v = 100;
     else if (sum < target && empty > 0 && target - sum <= 6) v = 40 + 30 * onPerimeter.length;

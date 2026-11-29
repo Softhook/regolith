@@ -16,12 +16,6 @@ import { MECHS } from './mechs';
 export const REGOLITH_DECKS: { skills: CardDef[]; tactics: CardDef[]; reinforcements: CardDef[] } = cardsJson;
 
 /**
- * Over-claim (PROTOTYPING.md §6.10): a perimeter of exactly 12 displaces an opponent's cube. Off since
- * 2026-10-21, when contested perimeter came in; flip it to try both together.
- */
-export const REGOLITH_OVER_CLAIM = false;
-
-/**
  * Regolith (docs/regolith/REGOLITH.md): atomics, a starting skill drafted from its own decks (REGOLITH_DECKS) and
  * a card market with peeking. It plays the hex maps only, the hex, open-ground and prepared ones, on
  * Phobos's, Deimos's and Mars's ground.
@@ -37,7 +31,6 @@ const REGOLITH: RuleSet = {
     reinforcement: REGOLITH_DECKS.reinforcements[0],
   },
   mechs: MECHS,
-  overClaim: REGOLITH_OVER_CLAIM,
 };
 
 /**

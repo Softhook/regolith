@@ -9,7 +9,7 @@ export interface TileSpec {
   /** Objective number, 0 for an Alien Artefact tile, or BLANK. */
   number: number;
   seed: number;
-  /** How its base is drawn (`DESIGN_TILES`): for a 7 to 10 its middle (regolith/base.ts), for an 11, 12 or 13 its landmark (regolith/landmarks.ts `LANDMARKS`), unless a draft names another. */
+  /** How its base is drawn (`DESIGN_TILES`): for a 7 to 10 its middle (regolith/base.ts), for an 11, 12 or 13 its landmark (regolith/landmarks.ts `LANDMARKS`). */
   design?: string;
 }
 

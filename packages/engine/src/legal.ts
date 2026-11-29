@@ -1,6 +1,5 @@
 /** Legal action enumeration, used by the AI and for UI hints. */
 import { same, spaces } from './board';
-import { barrierBreaks } from './breakBarriers';
 import { tryApply } from './engine';
 import type { PendingOf } from './core';
 import { barrierAt, reserve, salvageYard, mechsOnBoard } from './lookups';
@@ -156,7 +155,6 @@ function actionPhaseOptions(s: GameState, opts: { includeCarry?: boolean }): Act
         }
       }
     }
-    for (const { cell } of barrierBreaks(s, d)) out.push({ type: 'breakBarrier', die: d.id, cell });
     const action = hooksOf(s, d)?.action;
     if (action) for (const c of action.options(s, d)) out.push({ type: 'ability', die: d.id, ...c });
     if (actions > 0 && canRefit(s, d)) out.push({ type: 'refit', die: d.id });
@@ -195,11 +193,7 @@ function actionPhaseOptions(s: GameState, opts: { includeCarry?: boolean }): Act
     out.push({ type: 'research' });
   if (actions >= 2)
     for (const p of s.board.objectives) {
-      const c = claimCheck(s, me, p.id);
-      if (c.ok && !c.replace) out.push({ type: 'claim', objective: p.id });
-      // Over-claim: on a full objective it is the only way, on one with room it is a choice.
-      const o = c.replace ? c : rulesOf(s).overClaim ? claimCheck(s, me, p.id, true) : c;
-      if (o.ok && o.replace) for (const replace of o.replace) out.push({ type: 'claim', objective: p.id, replace });
+      if (claimCheck(s, me, p.id).ok) out.push({ type: 'claim', objective: p.id });
     }
   if (hasSkill(s, me, 'stand-down') && !usedThisTurn(s, 'stand-down') && pl.power > 1 && canGainResearch(s, me))
     out.push({ type: 'standDown' });

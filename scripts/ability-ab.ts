@@ -6,11 +6,10 @@
  * a turn (canUseAbility); an ability still offered after that stops the run. Several mechs may be given,
  * each tested on its own: `mechs=3,6`.
  *
- *   npm run selfplay:abilities -- [games=400] [level=3] [mode=regolith] [mechs=6] [jobs=fast cores] [margin=5] [seed=0] [breaks=off] [aim=any]
+ *   npm run selfplay:abilities -- [games=400] [level=3] [mode=regolith] [mechs=6] [jobs=fast cores] [margin=5] [seed=0] [aim=any]
  *
- * `breaks=smash` or `breaks=attack` plays every game with breakable barriers (RuleSet.breakBarriers), for
- * what the Wisp's Barrier is worth when barriers don't stay for good. `aim=strict` lets side A fire a barrier
- * only where it takes more of the spaces the opponent's mechs can move to than of its own.
+ * `aim=strict` lets side A fire a barrier only where it takes more of the spaces the opponent's mechs can move to
+ * than of its own.
  *
  * Any argument may be given by name instead, in any order: `--mechs=6 --seed=1` (args.ts).
  */
@@ -21,7 +20,6 @@ import {
   die,
   legalActions,
   moveOptions,
-  RULESETS,
   mechsOnBoard,
   type Action,
   type GameState,
@@ -31,7 +29,7 @@ import { runAb } from './ab';
 import { args } from './args';
 import { defaultJobs } from './pool';
 
-const { games, level, mode, mechs, jobs, margin, seed, breaks, aim } = args({
+const { games, level, mode, mechs, jobs, margin, seed, aim } = args({
   games: '400',
   level: '3',
   mode: 'regolith',
@@ -39,12 +37,9 @@ const { games, level, mode, mechs, jobs, margin, seed, breaks, aim } = args({
   jobs: defaultJobs,
   margin: '5',
   seed: '0',
-  breaks: 'off',
   aim: 'any',
 });
 if (aim !== 'any' && aim !== 'strict') throw new Error(`aim=${aim}: any or strict`);
-if (breaks !== 'off' && breaks !== 'smash' && breaks !== 'attack') throw new Error(`breaks=${breaks}: off, smash or attack`);
-for (const rules of Object.values(RULESETS)) rules.breakBarriers = breaks === 'off' ? undefined : breaks;
 
 /** The state as side B sees it: its `mech`s' ability already used this turn. */
 function withoutAbility(s: GameState, mech: number): GameState {

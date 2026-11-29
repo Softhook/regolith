@@ -77,8 +77,7 @@ export interface PlayerState extends PlayerConfig {
   atomics: number;
   cubesLeft: number;
   /**
-   * Home objective (Regolith): the objective this player may always drop to. Their starting objective; when
-   * their last cube there leaves, it moves to another of their objectives.
+   * Home objective (Regolith): the objective this player may always drop to, their starting objective.
    */
   home?: number;
   skills: OwnedSkill[];
@@ -314,11 +313,9 @@ export type Action =
   /** A mech ability's action (MechHooks.action), aimed at a mech, a space or both. */
   | { type: 'ability'; die: string; target?: string; to?: Cell }
   | { type: 'drop'; die: string; to: Cell }
-  /** Destroy the barrier on `cell` (RuleSet.breakBarriers, breakBarriers.ts). */
-  | { type: 'breakBarrier'; die: string; cell: Cell }
   | { type: 'refit'; die: string }
   | { type: 'research' }
-  | { type: 'claim'; objective: number; replace?: PlayerId }
+  | { type: 'claim'; objective: number }
   | { type: 'endTurn' }
   // mech abilities
   | { type: 'freeAttack'; die: string; target: string }

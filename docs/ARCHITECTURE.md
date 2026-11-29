@@ -23,7 +23,6 @@ How the code is organised, and where to make the common changes.
 | `actionShape.ts` | `isWellFormed()`: the shape of every action, checked by `apply` before any handler (actions from other browsers are untrusted) |
 | `setup.ts` | `createGame` and the setup decisions |
 | `actions.ts` | Move/Attack, Drop, Refit, Research, Claim, end turn |
-| `breakBarriers.ts` | Breaking a barrier: a rule on trial (`RuleSet.breakBarriers`, off in every mode) |
 | `mechs.ts`, `abilities/` | The mechs by die value, and the abilities: the 1 to 4's built in, the others plugged in through `MechHooks` (Shoot, Barrier, the zone of control) |
 | `combat.ts` | Attacks, atomics, advancing, Take Over |
 | `cards.ts` | Card market, Tactic effects, card decisions |

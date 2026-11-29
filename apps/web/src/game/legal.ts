@@ -34,17 +34,6 @@ export function legalFor(game: GameState): Legal {
   return legalIndex(legalActions(game, { includeCarry: true }));
 }
 
-/**
- * What a tap on an objective does about claiming it: its one way to be claimed, `choose` when there
- * are several (an empty place, or over-claim displacing one of several opponents' cubes: the
- * player chooses, ClaimChoice), or null when it can't be claimed.
- */
-export function claimTap(legal: Legal, objective: number): Action | 'choose' | null {
-  const options = claimOptions(legal, objective);
-  return options.length > 1 ? 'choose' : (options[0] ?? null);
-}
-
-/** The ways to claim `objective`. */
-export function claimOptions(legal: Legal, objective: number): ActionOf<'claim'>[] {
-  return legal.of('claim', (a) => a.objective === objective);
-}
+/** The claim a tap on an objective makes, or null when it can't be claimed. */
+export const claimAction = (legal: Legal, objective: number): ActionOf<'claim'> | null =>
+  legal.of('claim', (a) => a.objective === objective)[0] ?? null;

@@ -8,7 +8,6 @@ export {
   hooksOf,
   rulesOf,
   mechOf,
-  type BarrierBreakRule,
   type CardRules,
   type RuleSet,
 } from './rules';

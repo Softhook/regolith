@@ -7,7 +7,6 @@
  *   setup.ts          game creation, mech roll, starting skill, starting objective and mechs
  *   actions.ts        Move/Attack, Drop, Refit, Research, Claim, end turn
  *   abilities/        mech abilities 1–6: the 1 to 4 in index.ts, Shoot and Barrier a file each
- *   breakBarriers.ts  breaking a barrier, a rule on trial (RuleSet.breakBarriers)
  *   combat.ts         attacks, atomics, advancing, Take Over
  *   cards.ts          the card market, Tactic effects and their decisions
  *   skillActions.ts   skills used as an action of their own
@@ -20,7 +19,6 @@ import './rulesets';
 import { abilityHandlers } from './abilities';
 import { isWellFormed } from './actionShape';
 import { actionHandlers } from './actions';
-import { barrierBreakHandlers } from './breakBarriers';
 import { cardHandlers } from './cards';
 import { combatHandlers } from './combat';
 import { log, name, type Handlers } from './core';
@@ -33,7 +31,6 @@ import { RuleError, type Action, type GameState, type PlayerId } from './types';
 const HANDLERS: Handlers = {
   ...setupHandlers,
   ...actionHandlers,
-  ...barrierBreakHandlers,
   ...abilityHandlers,
   ...combatHandlers,
   ...cardHandlers,

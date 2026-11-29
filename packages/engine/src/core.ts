@@ -327,16 +327,6 @@ export function losePower(s: GameState, p: PlayerId, n: number) {
   pl.power = Math.max(1, pl.power - n);
 }
 
-/**
- * After `owner`'s cube left objective `from` (over-claim): if that was their last cube on their home objective,
- * the home moves to their first other objective.
- */
-export function cubeLeft(s: GameState, owner: PlayerId, from: number) {
-  const pl = s.players[owner];
-  if (pl.home !== from || s.board.objectives[from].cubes.includes(owner)) return;
-  pl.home = s.board.objectives.find((p) => p.cubes.includes(owner))?.id;
-}
-
 /** Places a cube; the game ends the moment a player places their last one. */
 export function placeCube(s: GameState, p: PlayerId, objectiveId: number) {
   const objective = s.board.objectives[objectiveId];
