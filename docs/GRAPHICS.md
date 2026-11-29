@@ -15,7 +15,7 @@ That look is gone; it is in the history if a piece of it is wanted.
 changes. The game's chrome is printed matter too, in the cards' screenprint inks (`INKS`, the `:root` of
 [styles.css](../apps/web/src/styles.css)): paper and night paper, key ink and bone, the oxide, ice and dust plates,
 amber. Colours between two are the two overprinted (`color-mix`). Flat fills and hard edges: no glows, gradients
-or shine; what floats sits on a hard offset shadow (`--lift`); a mark on the map gets key-ink edges to read on any
+or shine; what floats sits on a soft shadow cast down and to the right, away from the tiles' light (`--lift`); a mark on the map gets key-ink edges to read on any
 ground, as the tiles' numbers do. A card category shows on screen in its printed plate (`categoryPlate`), its
 symbol in the card's ink. Two things have no print to follow: the seat colours (the physical pieces) and the cyan
 tap mark (`--mark`, nothing on paper is tapped). The five seats take up most of the colour wheel, so a warning on

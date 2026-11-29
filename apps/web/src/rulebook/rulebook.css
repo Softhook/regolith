@@ -212,7 +212,7 @@ body.rb-standalone { margin: 0; padding: 24px 12px; background: color-mix(in srg
 .mn-ctype { display: flex; gap: 10px; align-items: flex-start; }
 .mn-ctype p { margin: 3px 0 0; font-size: 13px; color: var(--mn-soft); }
 .mn-ctype small { margin-left: 4px; font-size: 11px; }
-.mn-minicard { flex: none; width: 46px; border-radius: 3px; box-shadow: 2px 2px 0 rgba(0, 0, 0, .25); }
+.mn-minicard { flex: none; width: 46px; border-radius: 3px; box-shadow: 1px 2px 5px rgba(0, 0, 0, .25); }
 
 /* ------------------------------------------------------------------ rule sets, setup, fine print */
 .mn-table-wrap { overflow-x: auto; }
@@ -284,7 +284,7 @@ body.rb-standalone { margin: 0; padding: 24px 12px; background: color-mix(in srg
 .mn-goalanim-win strong {
   font: 900 34px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--bone);
   padding: 8px 22px; border-radius: var(--radius); background: rgb(30 28 26 / .88); border: 2px solid var(--mn-perimeter-edge);
-  box-shadow: 4px 4px 0 rgb(0 0 0 / .5); animation: mn-win .5s cubic-bezier(.2, 1.4, .4, 1);
+  box-shadow: 2px 5px 14px rgb(0 0 0 / .4); animation: mn-win .5s cubic-bezier(.2, 1.4, .4, 1);
 }
 @keyframes mn-win { from { transform: scale(.4); opacity: 0; } }
 .mn-goalanim-tray { display: flex; flex-direction: column; gap: 8px; min-height: 164px; justify-content: center; padding: 14px 12px; border-radius: var(--radius); background: var(--mn-panel-2); border: 1px solid var(--mn-line); }

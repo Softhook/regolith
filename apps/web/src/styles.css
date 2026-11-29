@@ -1,6 +1,6 @@
 /* The printed cards and tiles are the master: the screen is printed matter too, in their screenprint inks
-   (@regolith/art INKS), flat and hard-edged, casting no light: no glows, gradients or shine, and what floats sits on
-   a hard shadow. The chrome takes no hue of its own (bone and paper are its accent), so colour on screen means a
+   (@regolith/art INKS), flat and hard-edged: no glows, gradients or shine, and what floats sits on a soft shadow,
+   cast down and to the right as the tiles' light falls from the upper left. The chrome takes no hue of its own (bone and paper are its accent), so colour on screen means a
    player, a card's plate, or the map's tap mark. The five seat colours take up most of the colour wheel, so a
    warning is told by its shape (a reticle, dashes, a stamp), not by a hue of its own. */
 :root {
@@ -56,10 +56,11 @@
   /* Corners: boxes (panels, popups, cards, buttons, fields), then small labels, chips and tags. */
   --radius: 6px;
   --radius-sm: 3px;
-  /* The one shadow, in three sizes: ink casts no light, so what floats sits on a hard offset. */
-  --lift-sm: 2px 2px 0 rgb(var(--shade) / .6);
-  --lift: 4px 4px 0 rgb(var(--shade) / .8);
-  --lift-lg: 6px 6px 0 rgb(var(--shade) / .8);
+  /* The one shadow, in three sizes: soft, cast down and to the right, away from the tiles' light at the upper left.
+     Each a wide shadow and a tighter one close to the edge, black and deep, or it doesn't show on the dark table. */
+  --lift-sm: 1px 3px 7px rgb(0 0 0 / .6), 0 1px 2px rgb(0 0 0 / .45);
+  --lift: 4px 10px 24px rgb(0 0 0 / .8), 1px 3px 6px rgb(0 0 0 / .5);
+  --lift-lg: 10px 24px 48px rgb(0 0 0 / .9), 2px 6px 12px rgb(0 0 0 / .6);
   /* The game's name, and nothing else. */
   --title: 'Saira Stencil One', 'Barlow Condensed', 'Inter', system-ui, sans-serif;
   /* The cards' faces: names and headings in Inter Black (weight 900), and Barlow Condensed where a name must fit a small space (--body is the text). */
@@ -907,7 +908,7 @@ svg.zones polygon {
 
 /* ------------------------------------------------------------------ turn panel */
 
-/* Ink on paper casts no light: the turn panel sits on a hard shadow, and its player's colour is its border, not a glow. */
+/* The turn panel sits on a soft shadow, and its player's colour is its border, not a glow. */
 .turn-panel {
   background: var(--panel);
   border-color: color-mix(in srgb, var(--pc) 55%, transparent);
@@ -1785,6 +1786,7 @@ svg.zones polygon {
   padding: 12px 8px 12px 16px; border-radius: var(--radius);
   background: color-mix(in srgb, var(--accent) 20%, var(--panel));
   border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  box-shadow: var(--lift);
 }
 .home-hint-body { flex: 1; display: flex; flex-direction: column; gap: 8px; }
 .home-hint strong { font-size: 14px; font-weight: 700; color: var(--text); }
@@ -1805,6 +1807,7 @@ svg.zones polygon {
   border-radius: var(--radius);
   background: var(--panel);
   border: 1px solid var(--line-2);
+  box-shadow: var(--lift-lg);
 }
 .lobby-card h2 { margin: 0 0 14px; font-family: var(--display); font-weight: 900; font-size: 16px; letter-spacing: .1em; text-transform: uppercase; }
 .mode-badge {
@@ -1903,10 +1906,10 @@ svg.zones polygon {
 .lab-card-ph { background: var(--panel); border-radius: var(--radius); }
 .lab-sort { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
 .lab-sort .segmented button { white-space: nowrap; }
-.lab-detail > img.lab-card, .lab-detail > .lab-card { aspect-ratio: auto; width: min(100%, 360px); align-self: center; filter: drop-shadow(6px 6px 0 rgb(var(--shade) / .8)); }
+.lab-detail > img.lab-card, .lab-detail > .lab-card { aspect-ratio: auto; width: min(100%, 360px); align-self: center; filter: drop-shadow(6px 16px 32px rgb(0 0 0 / .7)); }
 /* A page of one big sheet (player aid, maps, press test, manual), its controls on the side. */
 .lab-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 420px); gap: 24px; padding: 20px; align-items: start; }
-.lab-sheet { width: 100%; display: block; filter: drop-shadow(6px 6px 0 rgb(var(--shade) / .8)); }
+.lab-sheet { width: 100%; display: block; filter: drop-shadow(6px 16px 32px rgb(0 0 0 / .7)); }
 .lab-sheet-ph { background: var(--panel); border-radius: var(--radius); }
 .lab-side { display: flex; flex-direction: column; gap: 12px; }
 @media (max-width: 800px) { .lab-page { grid-template-columns: 1fr; } }
@@ -2144,7 +2147,7 @@ body:has(.sheet-layout) { overflow: hidden; }
   max-height: 88%; display: flex; flex-direction: column;
   background: var(--panel);
   border-top: 1px solid var(--line-2); border-radius: var(--radius) var(--radius) 0 0;
-  box-shadow: 0 -4px 0 rgb(var(--shade) / .6);
+  box-shadow: 0 -6px 24px rgb(0 0 0 / .65);
   /* Shut: only the handle and the turn panel are above the bottom of the screen. */
   transform: translateY(calc(100% - var(--sheet-rest, 180px)));
   transition: transform .28s cubic-bezier(.22, .9, .24, 1);
