@@ -50,7 +50,7 @@ export interface Kit {
   later(delay: number, b: Burst): void;
   /** The winner's colours, gold and white. */
   palette: Rgb[];
-  /** Colours from the board art's nebulae (blue to pink-purple). */
+  /** The smoke's colours, blue to pink-purple (show.ts SMOKE_HUES). */
   nebulae: Rgb[];
 }
 

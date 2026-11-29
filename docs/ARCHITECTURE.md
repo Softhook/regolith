@@ -18,7 +18,7 @@ How the code is organised, and where to make the common changes.
 | File | Contents |
 |---|---|
 | `engine.ts` | Public API (`apply`, `tryApply`, `actor`) and the handler registry |
-| `rules.ts` | `RuleSet`: everything that differs between Basic and Regolith; `rulesOf()` |
+| `rules.ts` | `RuleSet`: everything that differs between Basic and Regolith; `rulesOf()`; the actions per turn and the top of the Research track, which don't |
 | `rulesets.ts` | `RULESETS`, the rule set of each mode, with the mechs (`mechs.ts`). It hands the table to `rules.ts` when it loads, so each module that takes a state from outside (`setup`, `engine`, `invariants`) imports it |
 | `actionShape.ts` | `isWellFormed()`: the shape of every action, checked by `apply` before any handler (actions from other browsers are untrusted) |
 | `setup.ts` | `createGame` and the setup decisions |

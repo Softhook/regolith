@@ -13,7 +13,7 @@ function write(url, text) {
 
 // Regolith's decks. `from` names the Community Edition card each started as and `status` how far it has
 // moved since (data/regolith.yaml): notes of where a card came from, which the game doesn't read.
-const STATUSES = ['community', 'renamed', 'reworked', 'new'];
+const STATUSES = ['renamed', 'reworked', 'new'];
 const cards = parse(readFileSync(new URL('data/regolith.yaml', root), 'utf8'));
 const ids = new Set();
 for (const [deck, list] of Object.entries(cards)) {

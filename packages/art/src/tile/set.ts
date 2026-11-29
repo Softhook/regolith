@@ -1,6 +1,6 @@
-import { objectiveFlavour, type ObjectiveFlavour } from '../flavour';
+import { objectiveName } from '../flavour';
 import { hash, rng } from '../rng';
-import { OBJECTIVE_FAMILY, type ObjectiveType } from '../tokens';
+import { OBJECTIVE_HUE } from '../tokens';
 
 /** One physical tile: which objective it carries and the seed its look comes from. */
 export interface TileSpec {
@@ -9,8 +9,6 @@ export interface TileSpec {
   /** Objective number, 0 for an Alien Artefact tile, or BLANK. */
   number: number;
   seed: number;
-  /** The kind of objective it was in Cubic's space look, which still picks its made-up name (`tileFlavour`). */
-  type?: ObjectiveType;
   /** How its base is drawn (`DESIGN_TILES`): for a 7 to 10 its middle (regolith/base.ts), for an 11, 12 or 13 its landmark (regolith/landmarks.ts `LANDMARKS`), unless a draft names another. */
   design?: string;
 }
@@ -46,15 +44,13 @@ export function tileSpec(id: string): TileSpec {
   if (/^blank-([1-9]\d*|0[1-9]\d*)$/.test(id)) return { id, number: BLANK, seed: hash(id) };
   const m = /^p(\d+)-([1-9]\d*|0[1-9]\d*)$/.exec(id);
   const number = m ? Number(m[1]) : 0;
-  const family = OBJECTIVE_FAMILY[number];
-  if (!m || !family) throw new Error(`Unknown tile id: ${id}`);
+  if (!m || OBJECTIVE_HUE[number] === undefined) throw new Error(`Unknown tile id: ${id}`);
   const index = Number(m[2]) - 1;
   const designs = DESIGN_TILES[number];
   return {
     id,
     number,
     seed: hash(id),
-    type: family.types[index % family.types.length],
     ...(designs && { design: designs[index % designs.length] }),
   };
 }
@@ -84,10 +80,5 @@ export function assignTiles(tiles: { index: number; number: number }[]): Map<num
   return out;
 }
 
-/** A tile's kind of objective: its spec's, or its number's first. */
-const objectiveType = (spec: TileSpec): ObjectiveType => spec.type ?? OBJECTIVE_FAMILY[spec.number].types[0];
-
-/** The made-up name and survey data of a tile's objective, which the game names it by. */
-export function tileFlavour(spec: TileSpec): ObjectiveFlavour {
-  return objectiveFlavour(rng(spec.seed).fork('name'), objectiveType(spec), spec.number);
-}
+/** The made-up name of a tile's objective, which the game names it by. */
+export const tileName = (spec: TileSpec): string => objectiveName(rng(spec.seed).fork('name'));

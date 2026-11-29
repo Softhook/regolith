@@ -1,10 +1,10 @@
 /** Files for a press: the CMYK conversion follows its table, and the CMYK PDF is well formed with the boxes and intent PDF/X wants. */
 import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { SPACE_BASE, hslToRgb } from '@regolith/art';
+import { hslToRgb } from '@regolith/art';
 import { CMYK_TABLE } from '../src/print/cmykTable';
 import { cmykPdf, deflate, fullPage } from '../src/print/pdf';
-import { encodePng, toCmyk } from '../src/print/press';
+import { SPACE_BASE, encodePng, toCmyk } from '../src/print/press';
 import { crc32, zip } from '../src/print/zip';
 
 const table = Uint8Array.from(atob(CMYK_TABLE.data), (c) => c.charCodeAt(0));

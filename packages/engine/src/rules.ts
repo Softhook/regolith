@@ -1,21 +1,16 @@
-import {
-  addCards,
-  defaultMap,
-  MAPS,
-  type CardDef,
-  type GameMode,
-  type MapDef,
-  type MechDef,
-  type BuiltInAbility,
-  type MechTable,
-} from './data';
+import { addCards, type CardDef, type GameMode, type MechDef, type BuiltInAbility, type MechTable } from './data';
 import type { MechHooks } from './mechs';
 import type { Die, GameState } from './types';
 
+/** Actions on each regular turn. */
+export const ACTIONS_PER_TURN = 3;
+/** The top of the Research track. */
+export const RESEARCH_LIMIT = 6;
+
 /**
  * Everything that differs between rule sets lives here. The engine and the UI ask the rule set
- * ("does this mode have atomics?") instead of checking the mode's name, so adding a new
- * edition means adding one entry to RULESETS (rulesets.ts).
+ * ("does this mode have cards?") instead of checking the mode's name, so adding a mode means
+ * adding one entry to RULESETS (rulesets.ts).
  */
 export interface RuleSet {
   id: GameMode;
@@ -26,12 +21,6 @@ export interface RuleSet {
   summary: string;
   /** The mode's cards; null means the mode has no cards, and so no research either. */
   cards: CardRules | null;
-  /** Actions available on each regular turn. */
-  actionsPerTurn: number;
-  /** Maximum value on the research track. */
-  researchLimit: number;
-  /** Map groups (data/maps.yaml) this mode can be played on. */
-  mapGroups: string[];
   /** Each die value's mech: its name and ability (built in, or hooks). */
   mechs: MechTable;
   /** A fully occupied objective can still be claimed by a perimeter summing to 12, displacing an opponent's cube (PROTOTYPING.md §6.10). */
@@ -43,25 +32,17 @@ export interface RuleSet {
 /** How mechs break barriers (breakBarriers.ts): from where they stand, or like an attack. */
 export type BarrierBreakRule = 'smash' | 'attack';
 
+/**
+ * A mode's cards. With them come a starting skill (draw 2, keep 1), peeking at a deck when taking the oldest
+ * face-up card, and a face-up pile of players + 1 Reinforcements cards.
+ */
 export interface CardRules {
   /** Permanent cards (Skills). */
   skills: CardDef[];
   /** One-shot cards (Tactics). */
   tactics: CardDef[];
-  /** Each player drafts a starting skill: draw 2, keep 1. */
-  startingSkillDraft: boolean;
-  /** Taking the oldest face-up card lets you peek at the top of its deck instead. */
-  peek: boolean;
-  /** Reinforcements cards form a separate face-up pile of players + 1. */
-  reinforcementPile: boolean;
-  /** The card that pile is; see reinforcementCard. */
+  /** The Reinforcements pile's card; see reinforcementCard. */
   reinforcement: CardDef;
-  terms: {
-    skill: string;
-    skills: string;
-    skillDeck: string;
-    tacticDeck: string;
-  };
 }
 
 /**
@@ -75,7 +56,7 @@ let ruleSets: Record<GameMode, RuleSet> | undefined;
 
 export function defineRuleSets(table: Record<GameMode, RuleSet>) {
   ruleSets = table;
-  // A mode's own decks become cards the engine knows, by id, like the editions' cards.
+  // A mode's decks become cards the engine knows, by id.
   for (const { cards } of Object.values(table)) {
     if (!cards) continue;
     addCards(cards.skills, 'skill');
@@ -111,31 +92,4 @@ export function hasAbility(state: GameState, d: Die, ability: BuiltInAbility): b
 /** A mech's ability hooks in this game's rules (none for the 1 to 4's built-in abilities). */
 export function hooksOf(state: GameState, d: Die): MechHooks | undefined {
   return rulesOf(state).mechs[d.value]?.hooks;
-}
-
-/** The hooks each mech table's mechs have, worked out once: the engine asks on every move search. */
-const HOOKS = new WeakMap<MechTable, Set<string>>();
-
-/** Whether any mech in this game's rules has this hook (none in the official modes), so searches can skip it otherwise. */
-export function modeHasHook(state: GameState, hook: keyof MechHooks): boolean {
-  const mechs = rulesOf(state).mechs;
-  let hooks = HOOKS.get(mechs);
-  if (!hooks) {
-    hooks = new Set(Object.values(mechs).flatMap((s) => Object.keys(s.hooks ?? {}).filter((k) => s.hooks![k as keyof MechHooks])));
-    HOOKS.set(mechs, hooks);
-  }
-  return hooks.has(hook);
-}
-
-/** The map a rule set starts on for a player count: the basic map, or its first map if it doesn't play that one. */
-export function defaultMapFor(rules: RuleSet, players: number): MapDef | undefined {
-  const basic = defaultMap(players);
-  return basic && rules.mapGroups.includes(basic.group)
-    ? basic
-    : MAPS.find((m) => m.players === players && rules.mapGroups.includes(m.group));
-}
-
-/** Player counts a rule set has maps for. */
-export function playerCounts(rules: RuleSet): number[] {
-  return [...new Set(MAPS.filter((m) => rules.mapGroups.includes(m.group)).map((m) => m.players))].sort((a, b) => a - b);
 }

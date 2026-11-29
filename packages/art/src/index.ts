@@ -6,16 +6,13 @@ export {
   CUBE_PAD,
   PLAYER_HUES,
   FONTS,
-  NEBULA_HUES,
-  WELL,
+  CUBE_WELL,
   HEX_EDGE,
   NUMBER_TEXT,
   OBJECTIVE_CAPACITY,
   OBJECTIVE_DIAMETER,
-  OBJECTIVE_FAMILY,
-  SPACE_BASE,
+  OBJECTIVE_HUE,
   TILE,
-  type ObjectiveType,
 } from './tokens';
 export { ICONS, icon } from './icons';
 export { GROUND_BASE, REGOLITH_GROUND_PX, REGOLITH_SHADOW } from './regolith';
@@ -52,7 +49,7 @@ export {
   type TileLayerName,
   type TileOptions,
 } from './tile';
-export { BLANK, SET_COUNTS, TILE_SET, assignTiles, tileFlavour, tileSpec, type TileSpec } from './tile/set';
+export { BLANK, SET_COUNTS, TILE_SET, assignTiles, tileName, tileSpec, type TileSpec } from './tile/set';
 export {
   CARD,
   cardBackSvg,

@@ -157,7 +157,7 @@ function chooser(s: GameState, variant: string): GameState {
 function play({ variant, players, game }: Task): GameResult {
   const seed = Number(o.seed) * 100_000 + game;
   const random = mulberry32(seed * 7919 + 13);
-  const maps = MAPS.filter((m) => m.players === players && RULESETS.regolith.mapGroups.includes(m.group));
+  const maps = MAPS.filter((m) => m.players === players);
   const map = maps[game % maps.length];
   let s = createGame({
     players: Array.from({ length: players }, (_, i) => ({ name: `P${i}`, color: '#fff', ai: true })),

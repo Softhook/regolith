@@ -1,5 +1,5 @@
 import { tileCentres, type Board } from '@regolith/engine';
-import { BLANK, assignTiles, tileFlavour, tileSpec } from '@regolith/art';
+import { BLANK, assignTiles, tileName, tileSpec } from '@regolith/art';
 
 export interface TileArt {
   /** The tile's middle space, where its sky is centred. */
@@ -36,7 +36,7 @@ export function objectiveNames(board: Board): Map<number, string> {
   if (!out) {
     const { ids } = tileIds(board);
     out = new Map();
-    for (const p of board.objectives) out.set(p.id, tileFlavour(tileSpec(ids.get(board.cells[p.r][p.c].tile)!)).name);
+    for (const p of board.objectives) out.set(p.id, tileName(tileSpec(ids.get(board.cells[p.r][p.c].tile)!)));
     names.set(board.mapId, out);
   }
   return out;

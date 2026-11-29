@@ -3,7 +3,7 @@
  * so the web app can show the card and point at just that.
  */
 import { describe, expect, it } from 'vitest';
-import { apply, rulesOf, type GameState } from '../src';
+import { apply, RESEARCH_LIMIT, type GameState } from '../src';
 import { arrange, quickStart } from './helpers';
 
 function game(skills: string[]): GameState {
@@ -33,7 +33,7 @@ describe('skills firing by themselves', () => {
   it('logs what a bonus really gives at a track’s limit, and nothing once full', () => {
     const s = game(['r-exploit']);
     const me = s.turn.player;
-    const limit = rulesOf(s).researchLimit;
+    const limit = RESEARCH_LIMIT;
     s.players[me].research = limit - 1;
     s.pending.unshift({ kind: 'orbitalCannon', player: me });
     const near = apply(s, { type: 'orbitalCannon', die: `p${1 - me}d0` });

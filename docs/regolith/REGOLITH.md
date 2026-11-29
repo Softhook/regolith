@@ -57,8 +57,8 @@ changing the label:
 
 Done (23 October 2026).
 
-- `REGOLITH` sets its own `mapGroups` rather than adding to Community's: `hex`, `open` and `prepared`,
-  all hex. There are no square maps.
+- Regolith plays every map in data/maps.yaml, in three groups, `hex`, `open` and `prepared`, all hex. There are
+  no square maps.
 - Every hex map names its world in [data/maps.yaml](../../data/maps.yaml), and
   [build-data.mjs](../../scripts/build-data.mjs) refuses one that doesn't, so a map's world is a choice, not a
   default. Alpha and Gamma Sector, Circular Logic, Critical Density and Nexus (hex), Circular Drift, Nexus Drift,
@@ -115,8 +115,9 @@ card (`reinforcementCard(state)`, which the market and card flights ask).
 
 ## 4. Cards: rules
 
-- `REGOLITH` ([rulesets.ts](../../packages/engine/src/rulesets.ts)) sets `cards` to Regolith's decks (starting draft,
-  peek, expansion pile, no refresh); Basic sets it to `null`. `terms` names the decks.
+- `REGOLITH` ([rulesets.ts](../../packages/engine/src/rulesets.ts)) sets `cards` to Regolith's decks, which bring the
+  starting draft, peek and the Reinforcements pile (no refresh); Basic sets it to `null`. The decks are Skills and
+  Tactics.
   Done (23 October 2026).
 - **No card is named by id in the rules.** Effects are found by `effectOf`, and the card held by
   `skillCard` (Ambitious discarded itself by the literal id `'ambitious'` until the Regolith deck showed it).
@@ -189,7 +190,7 @@ packages/art/src/screenprint/
 - Art Lab (`#lab/cards`): a Regolith edition (done), each card's note naming the Community card it is
   `from`, its `status` and its art brief; print exports pick it by edition, so a print run is a whole
   Regolith deck. Still to do: each card beside its Community card, as the Redesigns view pairs them.
-- The rulebook and in-game help name the mode's cards as `terms` says. The field-manual style
+- The rulebook and in-game help name the decks Skills and Tactics. The field-manual style
   (CardStyles D) suits the help and reference cards rather than the deck faces.
 - The player aid gets a Regolith version later: the mech die faces and the mode's rules on one sheet.
 

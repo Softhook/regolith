@@ -48,7 +48,6 @@ export function Market({
   const canReinforce = canTake('reinforcement', 0);
   const cardRules = rulesOf(game).cards!;
   const reinforcement = reinforcementCard(game);
-  const peek = cardRules.peek;
   const [viewing, setViewing] = useState<DeckKind | null>(null);
   const [viewingCard, setViewingCard] = useState<string | null>(null);
   const [strategicPlanChoice, setStrategicPlanChoice] = useState<{ id: string; index: number } | null>(null);
@@ -62,13 +61,13 @@ export function Market({
     if (picking) return () => document.querySelector('.turn-panel')?.scrollIntoView({ block: 'nearest' });
   }, [picking]);
   const decks: Record<DeckKind, { name: string; cards: string[] }> = {
-    skill: { name: cardRules.terms.skillDeck, cards: m.skillDeck },
-    tactic: { name: cardRules.terms.tacticDeck, cards: m.tacticDeck },
+    skill: { name: 'Skills', cards: m.skillDeck },
+    tactic: { name: 'Tactics', cards: m.tacticDeck },
   };
   const deckTitle = (deck: DeckKind) => `${cardsLeft(decks[deck].cards.length)} in the ${decks[deck].name} deck — click to view them`;
 
   const peekAt = (deck: DeckKind, cards: string[], index: number) =>
-    peek && index === cards.length - 1 && cards.length === 3 && decks[deck].cards.length > 0;
+    index === cards.length - 1 && cards.length === 3 && decks[deck].cards.length > 0;
   /**
    * The cards a row shows. In the phone list, copies of a card are one row with a ×n badge; taking it takes the first copy. Elsewhere every card is its own.
    */
@@ -212,19 +211,17 @@ export function Market({
     <>
       {row('skill', m.skillRow)}
       {row('tactic', m.tacticRow)}
-      {cardRules.reinforcementPile && (
-        <div className="market-row market-reinforcement" style={{ '--cards': 1 } as CSSProperties}>
-          <CardView
-            id={reinforcement.id}
-            size="sm"
-            art={!list}
-            onClick={
-              canReinforce ? () => dispatch({ type: 'takeCard', deck: 'reinforcement', index: 0 }) : () => setViewingCard(reinforcement.id)
-            }
-            className={`market-card ${m.reinforcements ? '' : 'empty'} ${canReinforce ? 'takeable' : ''}`}
-          />
-        </div>
-      )}
+      <div className="market-row market-reinforcement" style={{ '--cards': 1 } as CSSProperties}>
+        <CardView
+          id={reinforcement.id}
+          size="sm"
+          art={!list}
+          onClick={
+            canReinforce ? () => dispatch({ type: 'takeCard', deck: 'reinforcement', index: 0 }) : () => setViewingCard(reinforcement.id)
+          }
+          className={`market-card ${m.reinforcements ? '' : 'empty'} ${canReinforce ? 'takeable' : ''}`}
+        />
+      </div>
       {strategicPlanPick && (
         <button
           className="btn btn-ghost market-refresh"
@@ -253,20 +250,18 @@ export function Market({
       {chips('skill', m.skillRow)}
       <div className="market-strip-line">
         {chips('tactic', m.tacticRow)}
-        {cardRules.reinforcementPile && (
-          <div className="market-strip-group market-strip-reinforcement">
-            <button
-              type="button"
-              className={`market-chip market-chip-reinforcement ${canReinforce ? 'takeable' : ''}`}
-              style={categoryStyle(reinforcement.category, false)}
-              title={`${m.reinforcements} ${reinforcement.name} cards left`}
-              data-card={reinforcement.id}
-              onClick={() => setViewingCard(reinforcement.id)}
-            >
-              {reinforcement.name} ×{m.reinforcements}
-            </button>
-          </div>
-        )}
+        <div className="market-strip-group market-strip-reinforcement">
+          <button
+            type="button"
+            className={`market-chip market-chip-reinforcement ${canReinforce ? 'takeable' : ''}`}
+            style={categoryStyle(reinforcement.category, false)}
+            title={`${m.reinforcements} ${reinforcement.name} cards left`}
+            data-card={reinforcement.id}
+            onClick={() => setViewingCard(reinforcement.id)}
+          >
+            {reinforcement.name} ×{m.reinforcements}
+          </button>
+        </div>
       </div>
     </>
   );
@@ -354,7 +349,7 @@ function useWarmCards(game: GameState) {
   const ids = [
     ...m.skillRow,
     ...m.tacticRow,
-    ...(rulesOf(game).cards?.reinforcementPile ? [reinforcementCard(game).id] : []),
+    ...(rulesOf(game).cards ? [reinforcementCard(game).id] : []),
     ...game.players.flatMap((p) => [...p.skills.map((s) => s.id), ...(p.storedTactics ?? [])]),
     ...m.skillDeck,
     ...m.tacticDeck,

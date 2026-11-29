@@ -276,7 +276,7 @@ Every printed piece goes through one module, `apps/web/src/print/`, so all piece
   converts the colours as we see them and opens the file at its physical size. `toCmyk` converts to the
   press's CMYK through a table (`cmykTable.ts`). **Deep black** (a tick box beside every CMYK export, off by
   default) prints the darkest tones as a full-black rich black, within the 300 % ink limit; its files are tagged
-  `-fogra39-deep`. Its threshold is still Cubic's space base (`SPACE_BASE`), darker than anything Regolith
+  `-fogra39-deep`. Its threshold is still Cubic's space base (`SPACE_BASE` in press.ts), darker than anything Regolith
   draws, so today it changes little: to be retuned against the night paper and the grounds.
 - **CMYK PDFs** (`pdf.ts`): made to the PDF/X-1a rules (PDF 1.3, CMYK only, no fonts or transparency, TrimBox
   and BleedBox, an output intent naming FOGRA39); only a preflight such as Acrobat's can certify it. Each face

@@ -1,4 +1,4 @@
-import { CUBE_PAD, OBJECTIVE_FAMILY, WELL, cubePadCentres, numberGlyph, numberPlacement, well } from '@regolith/art';
+import { CUBE_PAD, CUBE_WELL, OBJECTIVE_HUE, cubePadCentres, numberGlyph, numberPlacement, well } from '@regolith/art';
 
 /**
  * An objective's number as the tile prints it: white, outlined in a dark shade of the objective's hue, centred on (x, cy).
@@ -10,7 +10,7 @@ function ObjectiveNumber({ n, x, cy, size, className }: { n: number; x: number; 
     fill: '#fff',
     paintOrder: 'stroke',
     strokeLinejoin: 'round',
-    stroke: `hsl(${OBJECTIVE_FAMILY[n].hue} 50% 7%)`,
+    stroke: `hsl(${OBJECTIVE_HUE[n]} 50% 7%)`,
     strokeWidth: size * 0.13,
   } as const;
   return (
@@ -34,7 +34,7 @@ export function ObjectiveMark({ cx, cy, mm, n, className }: { cx: number; cy: nu
 /** The wells of an objective's cube spaces, as on the printed tile: all but the first `cubes`, which have a cube on them. Used by the board and the manual alike. */
 export function CubeWells({ cx, cy, mm, capacity, cubes }: { cx: number; cy: number; mm: number; capacity: number; cubes: number }) {
   const wells = cubePadCentres(capacity, 0, 0)
-    .flatMap((q, i) => (i < cubes ? [] : [well(q.x, q.y, CUBE_PAD.size, CUBE_PAD.corner, WELL.cube)]))
+    .flatMap((q, i) => (i < cubes ? [] : [well(q.x, q.y, CUBE_PAD.size, CUBE_PAD.corner, CUBE_WELL)]))
     .join('');
   return wells ? <g transform={`translate(${cx} ${cy}) scale(${mm})`} dangerouslySetInnerHTML={{ __html: wells }} /> : null;
 }

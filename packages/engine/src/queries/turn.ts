@@ -1,5 +1,5 @@
 /** Turn limits: once-per-turn effects, and what a player's skills let them do this turn. */
-import { rulesOf } from '../rules';
+import { RESEARCH_LIMIT } from '../rules';
 import { anySkill, ruleOf, skillRules } from '../skillRules';
 import type { Die, GameState, OncePerTurn, PlayerId, TurnState } from '../types';
 
@@ -35,8 +35,7 @@ export function skillLimit(state: GameState, player: PlayerId): number {
 
 /** Research that makes a Discovery: a card at the end of the turn, and Research back to 1. */
 export function discoveryAt(state: GameState, player: PlayerId): number {
-  const limit = rulesOf(state).researchLimit;
-  return Math.min(limit, ...skillRules(state, player).map((r) => r.discoveryAt ?? limit));
+  return Math.min(RESEARCH_LIMIT, ...skillRules(state, player).map((r) => r.discoveryAt ?? RESEARCH_LIMIT));
 }
 
 /** Power needed for Take Over (normally 6, or 4 with Stolen Flag). */

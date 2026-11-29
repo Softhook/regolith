@@ -41,7 +41,6 @@ import {
   skillLimit,
 } from './queries';
 import { shuffle } from './rng';
-import { rulesOf } from './rules';
 import { anySkill, ruleOf } from './skillRules';
 import type { DeckKind, GameState, PlayerId, PlayerState } from './types';
 
@@ -147,7 +146,7 @@ function gainCard(s: GameState, p: PlayerId, id: string) {
   const pl = s.players[p];
   if (cardKind(id) === 'skill') {
     pl.skills.push({ id, active: false });
-    log(s, `${pl.name} takes the ${def.name} ${rulesOf(s).cards?.terms.skill ?? 'skill'}.`, p, 'cardTaken');
+    log(s, `${pl.name} takes the ${def.name} skill.`, p, 'cardTaken');
     s.log[s.log.length - 1].card = id;
     if (pl.skills.length > skillLimit(s, p)) s.pending.unshift({ kind: 'discardSkill', player: p, reason: 'limit' });
     // Resolved before any discard, so a Tactic stored now is lost if Strategic Plan itself is then discarded.
@@ -216,7 +215,7 @@ export const cardHandlers = {
     if (row[a.index] !== undefined && !canTakeCard(s, p, row[a.index])) fail('Your reserve is empty');
     // Peek: taking the oldest card lets you look at the top of the deck first. An empty deck is
     // refilled from its discards first, as for a draw (RULES.md ruling 5).
-    if (rulesOf(s).cards?.peek && a.index === row.length - 1 && row.length === 3) {
+    if (a.index === row.length - 1 && row.length === 3) {
       const deck = refill(s, a.deck);
       if (deck.length) {
         s.pending.unshift({ kind: 'peek', player: p, deck: a.deck, top: deck[0], store: a.store });

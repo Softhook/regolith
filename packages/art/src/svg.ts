@@ -46,8 +46,6 @@ export function hslToRgb(h: number, s: number, l: number): [number, number, numb
   return [f(0), f(8), f(4)];
 }
 
-export type Hsl = [h: number, s: number, l: number];
-
 /** An RGB colour (0–1, clamped) as `#rrggbb`. */
 export const rgbHex = (rgb: readonly number[]) =>
   '#' +

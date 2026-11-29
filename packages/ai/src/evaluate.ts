@@ -15,6 +15,7 @@ import {
   perimeterBlockers,
   perimeterSpaces,
   objectiveFreeSlots,
+  RESEARCH_LIMIT,
   rulesOf,
   salvageYard,
   mechReach,
@@ -246,10 +247,10 @@ function clearing(ctx: Ctx, p: PlayerId, blockers: Die[], perimeter: Die[]): { o
       odds *= best;
       actions += 1;
     } else {
-      // With PLANNING.sealed, a blocker walled off from all my mechs is never cleared. Walled off as the map stands: a
-      // card can still open a way (an Ice Tunnel, a barrier pushed by Kinetic Shunt), and is valued for it, as the
-      // position it leads to is scored afresh.
-      odds *= PLANNING.sealed && !areaOf(ctx, p)[index(b)] ? 0 : UNREACHED_BLOCKER;
+      // A blocker walled off from all my mechs is never cleared. Walled off as the map stands: a card can still open
+      // a way (an Ice Tunnel, a barrier pushed by Kinetic Shunt), and is valued for it, as the position it leads to is
+      // scored afresh.
+      odds *= areaOf(ctx, p)[index(b)] ? UNREACHED_BLOCKER : 0;
       actions += 2;
     }
   }
@@ -280,14 +281,13 @@ function objectivePotential(ctx: Ctx, p: PlayerId, objective: Objective): number
   // The others move first: any perimeter mech they destroy breaks the sum.
   const safe = () => check.mechs.reduce((a, d) => a * (1 - (ctx.kill.get(d.id) ?? 0)), 1);
   const clear = clearing(ctx, p, perimeterBlockers(s, p, objective), check.mechs);
-  // With PLANNING.sealed, a blocker none of my mechs can get to (clearing's odds 0) shuts the objective while the map
-  // stays as it is: no presence or progress either, or Research to a Discovery (the way out) would score below sitting still.
-  if (PLANNING.sealed && clear.odds === 0) return 0;
+  // A blocker none of my mechs can get to (clearing's odds 0) shuts the objective while the map stays as it is: no
+  // presence or progress either, or Research to a Discovery (the way out) would score below sitting still.
+  if (clear.odds === 0) return 0;
   if (check.blocked) {
-    // The perimeter makes the sum, so it counts as progress like one short of it does (with PLANNING.sealed),
-    // or reaching the sum with a blocker there (Science's Research) would score below falling short of it.
-    const progress = PLANNING.sealed ? PERIMETER_PROGRESS : 0;
-    const value = CUBE * ((PROGRESS[2 + clear.actions] ?? 0) * clear.odds + progress);
+    // The perimeter makes the sum, so it counts as progress like one short of it does, or reaching the sum with a
+    // blocker there (Science's Research) would score below falling short of it.
+    const value = CUBE * ((PROGRESS[2 + clear.actions] ?? 0) * clear.odds + PERIMETER_PROGRESS);
     return mover ? value : value * (0.35 + 0.55 * safe());
   }
 
@@ -338,7 +338,7 @@ function objectivePotential(ctx: Ctx, p: PlayerId, objective: Objective): number
       const need = Math.abs(off) + 1;
       const raise = Math.max(0, need - research);
       const actions = moves + raise + 2;
-      if (need > rulesOf(s).researchLimit || (raise && !canGainResearch(s, p))) return;
+      if (need > RESEARCH_LIMIT || (raise && !canGainResearch(s, p))) return;
       // A Discovery resets Research at the end of the turn, so Research that high has to be spent this turn.
       if (need < discoveryAt(s, p) || actions <= 3) option(actions);
     };
@@ -374,10 +374,10 @@ function objectivePotential(ctx: Ctx, p: PlayerId, objective: Objective): number
 }
 
 /**
- * Whether planning counts barriers (stepsTo) and keeps heading for half-filled perimeters (walls), and whether it
- * writes off objectives behind blockers walled off from all its mechs as the map stands (sealed, see areaOf). Mutable for the self-play tests.
+ * Whether planning counts barriers (stepsTo) and keeps heading for half-filled perimeters (walls). Mutable for the
+ * self-play tests.
  */
-export const PLANNING = { walls: true, sealed: true };
+export const PLANNING = { walls: true };
 
 /** stepsTo's results, by board, then by where the barriers and tunnels are, then by objective id. */
 const STEPS = new WeakMap<object, Map<string, Int16Array[]>>();

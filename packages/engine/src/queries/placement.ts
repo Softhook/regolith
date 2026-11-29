@@ -1,7 +1,6 @@
 /** Where mechs come onto the map: the starting spaces at setup, and drops. */
 import { key, linked, perimeterSpaces, same, spaces } from '../board';
 import { dieAt, isEmptySpace } from '../lookups';
-import { hooksOf, modeHasHook } from '../rules';
 import { anySkill } from '../skillRules';
 import type { Cell, GameState, PlayerId } from '../types';
 import { homeObjective, perimeterBlockers } from './claim';
@@ -17,12 +16,6 @@ export function dropTargets(state: GameState, player: PlayerId): Cell[] {
     if (!objective.cubes.includes(player)) continue;
     for (const p of perimeterSpaces(state.board, objective)) {
       if (isEmptySpace(state, p)) targets.set(key(p), p);
-    }
-  }
-  if (modeHasHook(state, 'dropTargets')) {
-    for (const d of state.dice) {
-      const extra = d.owner === player && d.loc.zone === 'board' ? hooksOf(state, d)?.dropTargets : undefined;
-      if (extra) for (const p of extra(state, d)) if (isEmptySpace(state, p)) targets.set(key(p), p);
     }
   }
   if (anySkill(state, player, (r) => r.dropIsolated)) {

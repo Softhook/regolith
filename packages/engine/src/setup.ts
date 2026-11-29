@@ -2,8 +2,7 @@
 import { buildBoard, same, startingGround, STARTING_MECHS } from './board';
 import { dealt } from './effects';
 import { aMech, emptyTurn, fail, headOf, log, note, logTo, name, placeCube, roll, type Handlers } from './core';
-import { defaultMapFor } from './rules';
-import { effectOf, MAPS, type CardDef, type GameMode } from './data';
+import { defaultMap, effectOf, MAPS, type CardDef, type GameMode } from './data';
 import { boardLoc, die, salvageYard } from './lookups';
 import { startSlots } from './queries';
 import { shuffle } from './rng';
@@ -29,10 +28,9 @@ export function createGame(opts: NewGameOptions): GameState {
   const mode = opts.mode ?? DEFAULT_MODE;
   if (!Object.hasOwn(RULESETS, mode)) throw new Error(`Unknown mode ${mode}`);
   const rules = RULESETS[mode];
-  const map = opts.mapId ? MAPS.find((m) => m.id === opts.mapId) : defaultMapFor(rules, n);
+  const map = opts.mapId ? MAPS.find((m) => m.id === opts.mapId) : defaultMap(n);
   if (!map) throw new Error(opts.mapId ? `Unknown map ${opts.mapId}` : `No map for ${n} players`);
   if (map.players !== n) throw new Error(`${map.name} is a ${map.players}-player map`);
-  if (!rules.mapGroups.includes(map.group)) throw new Error(`${map.name} isn't played with the ${rules.name} rules`);
   const seed = (opts.seed ?? Math.floor(Math.random() * 2 ** 31)) >>> 0;
   const ground = startingGround(map);
 
@@ -65,7 +63,7 @@ export function createGame(opts: NewGameOptions): GameState {
       tacticDeck: [],
       tacticRow: [],
       tacticDiscard: [],
-      reinforcements: rules.cards?.reinforcementPile ? n + 1 : 0,
+      reinforcements: rules.cards ? n + 1 : 0,
     },
     tunnels: ground.tunnels,
     ...(ground.wormhole.length && { wormhole: ground.wormhole }),
@@ -109,7 +107,7 @@ export function createGame(opts: NewGameOptions): GameState {
       state.dice.push(d);
     }
     state.pending.push({ kind: 'setupRoll', player: p.id, rerolled: false });
-    if (rules.cards?.startingSkillDraft) {
+    if (rules.cards) {
       state.pending.push({ kind: 'skillDraft', player: p.id, options: [m.skillDeck.shift()!, m.skillDeck.shift()!] });
     }
   }

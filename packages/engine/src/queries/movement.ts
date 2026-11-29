@@ -1,7 +1,7 @@
 /** Movement: where a mech can go with a move, the way it flies there, what it can attack, and the abilities and skills that move mechs. */
 import { adjacent, cellAt, grid, key, stepNeighbours, tunnelPairs, type Grid } from '../board';
 import { barrierAt, cellOf, die, dieAt, isEmptySpace } from '../lookups';
-import { hooksOf, modeHasHook } from '../rules';
+import { hooksOf } from '../rules';
 import { anySkill, skillRules } from '../skillRules';
 import type { Barrier, Cell, Die, GameState, PlayerId } from '../types';
 import { attackChance } from './combat';
@@ -26,7 +26,7 @@ export function movementRange(state: GameState, d: Die): number {
  * Sneak ignores them: it slips past enemy mechs (ruling 2026-10-12).
  */
 export function stopZone(state: GameState, mover: PlayerId, at: (Die | undefined)[]): Uint8Array | undefined {
-  if (!modeHasHook(state, 'stopsEnemies') || anySkill(state, mover, (r) => r.moveThroughEnemies)) return undefined;
+  if (anySkill(state, mover, (r) => r.moveThroughEnemies)) return undefined;
   let zone: Uint8Array | undefined;
   for (let i = 0; i < at.length; i++) {
     const d = at[i];

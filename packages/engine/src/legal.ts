@@ -28,7 +28,7 @@ import {
   advanceSkillOptions,
   usedThisTurn,
 } from './queries';
-import { hasAbility, hooksOf, rulesOf } from './rules';
+import { RESEARCH_LIMIT, hasAbility, hooksOf, rulesOf } from './rules';
 import { anySkill, hasSkill } from './skillRules';
 import type { Action, Die, GameState, Pending } from './types';
 
@@ -191,7 +191,7 @@ function actionPhaseOptions(s: GameState, opts: { includeCarry?: boolean }): Act
     if (actions > 0 || t.freeDrops > 0) for (const to of targets) out.push({ type: 'drop', die: d.id, to });
     if (actions > 0 && canRefit(s, d)) out.push({ type: 'refit', die: d.id });
   }
-  if (rulesOf(s).cards && (actions > 0 || prospectors) && pl.research < rulesOf(s).researchLimit && canGainResearch(s, me))
+  if (rulesOf(s).cards && (actions > 0 || prospectors) && pl.research < RESEARCH_LIMIT && canGainResearch(s, me))
     out.push({ type: 'research' });
   if (actions >= 2)
     for (const p of s.board.objectives) {

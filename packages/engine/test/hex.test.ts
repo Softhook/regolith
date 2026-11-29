@@ -65,7 +65,6 @@ describe('hex maps', () => {
 
   it('are the basic maps for 2, 3 and 4 players, in Regolith', () => {
     expect(BASIC_HEX.map((m) => m.players)).toEqual([2, 3, 4]);
-    expect(RULESETS.regolith.mapGroups).toContain('hex');
     for (const m of BASIC_HEX) expect(mapStats(m)).toEqual(m.stats);
   });
 

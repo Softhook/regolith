@@ -53,10 +53,10 @@ const ABILITY_TEXT: Record<number, string> = {
 const CARD_TYPES: [deck: CardDeck, name: string, text: string][] = [
   [
     'skill',
-    REGOLITH.cards!.terms.skillDeck,
+    'Skills',
     'Keep it in front of you. It works from the next player’s turn. You can hold 3; take a fourth and you must discard one.',
   ],
-  ['tactic', REGOLITH.cards!.terms.tacticDeck, 'Happens the moment you take it, then goes to the discard pile.'],
+  ['tactic', 'Tactics', 'Happens the moment you take it, then goes to the discard pile.'],
   ['reinforcement', REGOLITH.cards!.reinforcement.name, REGOLITH.cards!.reinforcement.text],
 ];
 
@@ -788,8 +788,7 @@ export function Manual({ dark, drawMapsWhenNear }: { dark?: boolean; drawMapsWhe
             tracks, and 2 dice aside as your reserve.
           </li>
           <li>
-            <Tag>{REGOLITH.name}</Tag> Each player draws 2 {REGOLITH.cards!.terms.skillDeck}, keeps 1 and puts the other on the bottom of
-            the deck.
+            <Tag>{REGOLITH.name}</Tag> Each player draws 2 Skills, keeps 1 and puts the other on the bottom of the deck.
           </li>
           <li>Roll your last 3 dice: these are your starting mechs. You may re-roll all 3 once.</li>
           <li>
@@ -843,18 +842,10 @@ const No = () => <span className="mn-none">—</span>;
 function RuleSetTable() {
   const modes = MODES;
   const rows: [string, (m: (typeof MODES)[number]) => ReactNode][] = [
-    [
-      'Cards',
-      (m) =>
-        m.cards ? (
-          `${m.cards.terms.skillDeck} & ${m.cards.terms.tacticDeck}${m.cards.reinforcementPile ? ` + ${m.cards.reinforcement.name} pile` : ''}`
-        ) : (
-          <No />
-        ),
-    ],
+    ['Cards', (m) => (m.cards ? `Skills & Tactics + ${m.cards.reinforcement.name} pile` : <No />)],
     ['Research action', (m) => (m.cards ? <Yes /> : <No />)],
-    ['Starting card', (m) => (m.cards?.startingSkillDraft ? 'Keep 1 of 2' : <No />)],
-    ['Peek at the deck', (m) => (m.cards?.peek ? <Yes /> : <No />)],
+    ['Starting card', (m) => (m.cards ? 'Keep 1 of 2' : <No />)],
+    ['Peek at the deck', (m) => (m.cards ? <Yes /> : <No />)],
   ];
   return (
     <div className="mn-table-wrap">

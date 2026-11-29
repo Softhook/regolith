@@ -29,8 +29,6 @@ export interface MechHooks {
    * from there, and one that starts its move on one may leave. Normal moves only.
    */
   stopsEnemies?(state: GameState, mech: Die, index: number): Iterable<number>;
-  /** Extra spaces its owner may drop into (the engine keeps only empty ones). */
-  dropTargets?(state: GameState, mech: Die): Iterable<Cell>;
   /**
    * The enemy mechs its ability could attack from where it stands, whatever the cost now (as Shoot's
    * targets): the AI reads it to judge what the mech threatens beyond its normal attacks.

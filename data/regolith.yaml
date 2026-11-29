@@ -1,7 +1,6 @@
 # Regolith: its own card decks (docs/regolith/REGOLITH.md §3)
 #
-# Every card starts as a Community card (`from`) and moves away from it: `status` says how far.
-#   community — the copy: same name and action as the Community card
+# Every card but the new ones started as a Community card (`from`); `status` says how far it has moved from it.
 #   renamed   — new name and words, same action
 #   reworked  — action changed
 #   new       — no Community ancestor (no `from`)

@@ -6,7 +6,7 @@ import { appKey } from '../../appId';
 /** Online, human seats after the first are left open for friends to claim. */
 export const isFriendSeat = (seat: PlayerConfig, index: number, online: boolean) => online && index > 0 && !seat.ai;
 
-export const PLAYER_COUNTS = [...new Set(MAPS.map((m) => m.players))];
+export const PLAYER_COUNTS = [...new Set(MAPS.map((m) => m.players))].sort((a, b) => a - b);
 
 /** What the lobby remembers between visits: the last choices. */
 export const AI_LEVEL_KEY = appKey('aiLevel');

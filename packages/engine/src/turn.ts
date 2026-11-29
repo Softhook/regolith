@@ -3,7 +3,7 @@ import { checkTakeOver, emptyTurn, gainResearch, log, name, type PendingOf } fro
 import { cellOf, salvageYard, mechsOnBoard } from './lookups';
 import { discoveryAt, canArmsDeal, canShunt, canTakeAnyCard, takeOverTargets, startSlots } from './queries';
 import { next } from './rng';
-import { rulesOf } from './rules';
+import { ACTIONS_PER_TURN, rulesOf } from './rules';
 import { activeSkills, ruleOf, stealableSkill, type TurnBonus } from './skillRules';
 import type { GameState, OwnedSkill, Pending, PlayerId } from './types';
 
@@ -64,7 +64,7 @@ function startDrop(s: GameState) {
 export function beginPlay(s: GameState) {
   s.phase = 'play';
   s.turn.number = 0;
-  startTurn(s, s.turn.player, rulesOf(s).actionsPerTurn, false);
+  startTurn(s, s.turn.player, ACTIONS_PER_TURN, false);
 }
 
 /**
@@ -121,7 +121,7 @@ function finishTurn(s: GameState) {
     s.turn.resume = resume;
     return;
   }
-  startTurn(s, resume, rulesOf(s).actionsPerTurn, false);
+  startTurn(s, resume, ACTIONS_PER_TURN, false);
 }
 
 /**

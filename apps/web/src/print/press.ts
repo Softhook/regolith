@@ -1,4 +1,4 @@
-import { SPACE_BASE, hslToRgb } from '@regolith/art';
+import { hslToRgb } from '@regolith/art';
 import { CMYK_TABLE } from './cmykTable';
 import { deflateChunks } from './pdf';
 import { crc32 } from './zip';
@@ -33,6 +33,12 @@ const CELL_R = Int32Array.from(CELL, (c) => c * SR);
 const CELL_G = Int32Array.from(CELL, (c) => c * SG);
 const CELL_B = Int32Array.from(CELL, (c) => c * 4);
 const FRAC = Float32Array.from({ length: 256 }, (_, v) => (v / 255) * (N - 1) - CELL[v]);
+
+/**
+ * The space base, HSL: the colour Cubic's tiles faded to at their edges, which the deep black still stops at. Regolith
+ * draws nothing this dark, so today the deep black changes little: to be retuned against the night paper and the grounds.
+ */
+export const SPACE_BASE: [number, number, number] = [228, 52, 9];
 
 /*
  * The deep black, an option on the CMYK exports. The profile's own darkest ink caps black at 94 %, which

@@ -190,7 +190,7 @@ function PlayerCard({
           subtitle={
             p.storedTactics?.includes(viewing)
               ? `${p.name}’s stored tactic`
-              : `${p.name}’s ${rules.cards?.terms.skill ?? 'skill'}${p.skills.some((s) => s.id === viewing && !s.active) ? ' — takes effect from the next player’s turn' : ''}`
+              : `${p.name}’s skill${p.skills.some((s) => s.id === viewing && !s.active) ? ' — takes effect from the next player’s turn' : ''}`
           }
           cards={[viewing]}
           single

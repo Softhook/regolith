@@ -23,7 +23,7 @@ import {
 } from './core';
 import { boardLoc, die } from './lookups';
 import { attackLaunches, canGainResearch, canMoveDie, canRefit, claimCheck, dropTargets, moveIndexes, moveOptions } from './queries';
-import { rulesOf } from './rules';
+import { RESEARCH_LIMIT, rulesOf } from './rules';
 import { endTurn } from './turn';
 
 export const actionHandlers = {
@@ -72,8 +72,7 @@ export const actionHandlers = {
   research(s) {
     const t = requireActionPhase(s);
     if (!rulesOf(s).cards) fail('This mode has no research');
-    const limit = rulesOf(s).researchLimit;
-    if (s.players[t.player].research >= limit) fail(`Research is already at ${limit}`);
+    if (s.players[t.player].research >= RESEARCH_LIMIT) fail(`Research is already at ${RESEARCH_LIMIT}`);
     if (!canGainResearch(s, t.player)) fail('You cannot gain research');
     spendPeaceful(s);
     gainResearch(s, t.player, 1);

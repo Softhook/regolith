@@ -11,7 +11,7 @@ export interface CardDef {
   category: string;
   count: number;
   notes?: string;
-  /** Notes of where it came from: the Community card it started as, and how far it has moved (community, renamed, reworked, new). */
+  /** Notes of where it came from: the Community card it started as, and how far it has moved (renamed, reworked, new). */
   from?: string;
   status?: string;
   /** The brief its art is drawn from (data/regolith.yaml). */

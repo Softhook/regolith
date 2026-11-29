@@ -1,5 +1,5 @@
 import { lazy, Suspense, useRef, useState, type CSSProperties } from 'react';
-import { defaultMapFor, MAPS, MODES, playerCounts, RULESETS, type GameMode, type GameState, type PlayerConfig } from '@regolith/engine';
+import { defaultMap, MAPS, MODES, RULESETS, type GameMode, type GameState, type PlayerConfig } from '@regolith/engine';
 import { Segmented } from '../Segmented';
 import { Confirm } from '../Dialog';
 import { FullscreenButton } from '../FullscreenButton';
@@ -49,12 +49,9 @@ export function Lobby({
     clearSavedGame();
     setSaved(null);
   };
-  const [wanted, setWanted] = useState(2);
+  const [count, setCount] = useState(2);
   const [online, setOnline] = useState(false);
   const [mode, setMode] = useState<GameMode>(storedMode);
-  // A count the rules have no map for falls back to their largest.
-  const counts = playerCounts(RULESETS[mode]);
-  const count = counts.includes(wanted) ? wanted : counts[counts.length - 1];
   // Each way of playing keeps its own seats: AI opponents on this device, friends online.
   const [seatSets, setSeatSets] = useState<Record<'local' | 'online', PlayerConfig[]>>(() => {
     const aiLevel = storedAiLevel();
@@ -66,9 +63,8 @@ export function Lobby({
   const where = online ? 'online' : 'local';
   const seats = seatSets[where];
   const [mapIds, setMapIds] = useState<Record<number, string>>(() => Object.fromEntries(PLAYER_COUNTS.map((n) => [n, storedMap(n)])));
-  const choices = MAPS.filter((m) => m.players === count && RULESETS[mode].mapGroups.includes(m.group));
-  // A remembered map the chosen rules don't use falls back to their default map (it stays remembered).
-  const map = choices.find((m) => m.id === mapIds[count]) ?? defaultMapFor(RULESETS[mode], count)!;
+  const choices = MAPS.filter((m) => m.players === count);
+  const map = choices.find((m) => m.id === mapIds[count]) ?? defaultMap(count)!;
   useWarmMapImages(map);
 
   const chooseMode = (id: GameMode) => {
@@ -111,7 +107,7 @@ export function Lobby({
     setDemo(false);
     ask({
       players: [defaultSeat(0, false, storedAiLevel()), defaultSeat(1, true, 1)],
-      mapId: defaultMapFor(RULESETS.basic, 2)!.id,
+      mapId: defaultMap(2)!.id,
       mode: 'basic',
     });
   };
@@ -179,7 +175,7 @@ export function Lobby({
           </Field>
 
           <Field label="Players">
-            <Segmented options={counts.map((n) => [n, n] as const)} value={count} onPick={setWanted} />
+            <Segmented options={PLAYER_COUNTS.map((n) => [n, n] as const)} value={count} onPick={setCount} />
           </Field>
 
           <div className="seats">

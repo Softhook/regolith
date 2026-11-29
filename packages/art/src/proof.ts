@@ -4,7 +4,7 @@ import { document, esc, hsl, hslToRgb, n } from './svg';
 import { INKS } from './screenprint/inks';
 import { SP_FONTS } from './screenprint/kit';
 import { hexEdge, hexEdges, well } from './tile/markings';
-import { CARD_CATEGORIES, CUBE_PAD, FONTS, INK, TILE, TRACK_INK, WELL } from './tokens';
+import { CARD_CATEGORIES, CUBE_PAD, CUBE_WELL, FONTS, INK, TILE, TRACK_INK } from './tokens';
 
 /**
  * The press test: one A4 page to print on the real press and stock before a run, to check what the
@@ -124,7 +124,7 @@ export function pressTestSvg(o: PressTestOptions = {}): string {
   const cy = strip + 15;
   const label = (x: number, s: string, fill = MUTED_DARK) => text(x, strip + h - 2, s, 1.8, fill, 'text-anchor="middle"');
   body += hexEdges(hexEdge(M + 20, cy)) + label(M + 20, 'space');
-  body += well(M + 56, cy, CUBE_PAD.size, CUBE_PAD.corner, WELL.cube) + label(M + 56, 'cube pad');
+  body += well(M + 56, cy, CUBE_PAD.size, CUBE_PAD.corner, CUBE_WELL) + label(M + 56, 'cube pad');
   // The aid's own pads, on its ground.
   const aidX = M + 84;
   body += rect(aidX, strip, M + WIDTH - aidX, h, GROUND);

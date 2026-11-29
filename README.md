@@ -97,7 +97,7 @@ Learn it in the app's animated tutorial, or read the full rules under *How to pl
 
 ## Where it stands
 
-*October 2026.* Regolith is complete and playable end to end, in the browser and online, and every component
+*November 2026.* Regolith is complete and playable end to end, in the browser and online, and every component
 can be printed. It is in playtesting.
 
 - **Rules:** settled for now, and measured over tens of thousands of AI games. Playtests with people come next.

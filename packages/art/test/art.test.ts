@@ -19,7 +19,7 @@ import {
 import { CARD_CATEGORIES, CUBE_PAD } from '../src/tokens';
 import { boxGap } from '../src/tile/geometry';
 import maps from '../../engine/src/data/maps.json';
-import { parseToken } from '../../engine/src/board';
+import { CAPACITY, parseToken } from '../../engine/src/board';
 import { cardBackSvg, cardSvg, type CardDeck } from '../src/card';
 import { ICONS } from '../src/icons';
 import { rng } from '../src/rng';
@@ -115,8 +115,12 @@ describe('tile set', () => {
 });
 
 describe('cube pads', () => {
-  it('fit inside the printed objective', () => {
-    for (const num of [7, 8, 9, 10, 11, 12]) {
+  it('are as many as the cubes the engine lets each objective hold', () => {
+    expect(OBJECTIVE_CAPACITY).toEqual(CAPACITY);
+  });
+
+  it('fit inside the objective', () => {
+    for (const num of [7, 8, 9, 10, 11, 12, 13]) {
       const R = OBJECTIVE_DIAMETER[num] / 2;
       const h = CUBE_PAD.size / 2;
       for (const p of cubePadCentres(OBJECTIVE_CAPACITY[num], 0, 0)) {

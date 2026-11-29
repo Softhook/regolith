@@ -9,7 +9,7 @@
  */
 import { fileURLToPath } from 'node:url';
 import { chooseAction, chooseCombatResponse, type AiLevel } from '../packages/ai/src';
-import { apply, createGame, MAPS, mulberry32, RULESETS, type Action, type GameState } from '../packages/engine/src';
+import { apply, createGame, MAPS, mulberry32, type Action, type GameState } from '../packages/engine/src';
 import { args } from './args';
 import { defaultJobs, pool } from './pool';
 
@@ -94,7 +94,7 @@ function play({ map: mapId, game }: Task): Result {
   return r;
 }
 
-const wanted = MAPS.filter((m) => RULESETS.regolith.mapGroups.includes(m.group)).filter((m) =>
+const wanted = MAPS.filter((m) =>
   o.maps === 'all'
     ? true
     : o.maps === 'new'

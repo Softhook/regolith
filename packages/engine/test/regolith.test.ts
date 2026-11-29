@@ -46,6 +46,8 @@ import {
   type GameMode,
   type GameState,
   MAPS,
+  ACTIONS_PER_TURN,
+  RESEARCH_LIMIT,
 } from '../src';
 import { cubeLeft } from '../src/core';
 import { beginPlay, settle } from '../src/turn';
@@ -120,10 +122,11 @@ describe('Regolith mode', () => {
       expect(effectOf(c.id), c.id).toBe(c.id.slice(2));
     }
     expect(reinforcementCard(BASE.regolith)).toBe(own.reinforcement);
-    expect(regolith.mapGroups).toEqual(['hex', 'open', 'prepared']);
-    const played = MAPS.filter((m) => ['hex', 'open', 'prepared'].includes(m.group));
-    for (const m of played) expect(m.world, m.id).toBeDefined();
-    expect(played.map((m) => m.id)).toContain('chryse-planitia');
+    for (const m of MAPS) {
+      expect(['hex', 'open', 'prepared'], m.id).toContain(m.group);
+      expect(m.world, m.id).toBeDefined();
+    }
+    expect(MAPS.map((m) => m.id)).toContain('chryse-planitia');
     expect(regolith.overClaim).toBe(REGOLITH_OVER_CLAIM);
     expect(regolith.mechs[5].hooks).toEqual({ ...shootAbility.hooks, ...picket.hooks });
     expect(regolith.mechs[5].builtIn).toBeUndefined();
@@ -153,29 +156,18 @@ describe('Regolith mode', () => {
     expect(stopZone(s, 0, mechsByIndex(s))).toBeDefined();
   });
 
-  it('uses mode-configured regular-turn actions and research cap', () => {
-    const rules = RULESETS.regolith;
-    const oldActions = rules.actionsPerTurn;
-    const oldResearchLimit = rules.researchLimit;
-    try {
-      rules.actionsPerTurn = 2;
-      rules.researchLimit = 4;
+  it('gives each regular turn its actions, and stops Research at the top of its track', () => {
+    const started = scenario({});
+    beginPlay(started);
+    expect(started.turn.actionsLeft).toBe(ACTIONS_PER_TURN);
 
-      const started = scenario({});
-      beginPlay(started);
-      expect(started.turn.actionsLeft).toBe(2);
-
-      const ready = scenario({});
-      ready.players[0].research = 3;
-      expect(offered(ready, 'research')).toHaveLength(1);
-      const researched = apply(ready, { type: 'research' });
-      expect(researched.players[0].research).toBe(4);
-      expect(offered(researched, 'research')).toEqual([]);
-      expect(() => apply(researched, { type: 'research' })).toThrow(/at 4/);
-    } finally {
-      rules.actionsPerTurn = oldActions;
-      rules.researchLimit = oldResearchLimit;
-    }
+    const ready = scenario({});
+    ready.players[0].research = RESEARCH_LIMIT - 1;
+    expect(offered(ready, 'research')).toHaveLength(1);
+    const researched = apply(ready, { type: 'research' });
+    expect(researched.players[0].research).toBe(RESEARCH_LIMIT);
+    expect(offered(researched, 'research')).toEqual([]);
+    expect(() => apply(researched, { type: 'research' })).toThrow(new RegExp(`at ${RESEARCH_LIMIT}`));
   });
 });
 

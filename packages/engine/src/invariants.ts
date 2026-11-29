@@ -7,7 +7,7 @@ import { key } from './board';
 import { effectOf, MAPS } from './data';
 import { dealt } from './effects';
 import { skillLimit } from './queries';
-import { rulesOf } from './rules';
+import { RESEARCH_LIMIT, rulesOf } from './rules';
 // Sets the rule sets that rulesOf reads: a test or tool may check a saved state with only this module loaded.
 import './rulesets';
 import type { GameState } from './types';
@@ -21,7 +21,6 @@ export function checkInvariants(s: GameState): string[] {
     if (!ok) errors.push(message);
   };
   const isPlayer = (p: number) => Number.isInteger(p) && p >= 0 && p < s.players.length;
-  const researchLimit = rulesOf(s).researchLimit;
 
   // Players and tracks
   const map = MAPS.find((m) => m.id === s.board.mapId);
@@ -29,7 +28,7 @@ export function checkInvariants(s: GameState): string[] {
   for (const p of s.players) {
     const name = `player ${p.id}`;
     check(p.power >= 1 && p.power <= 6, `${name}: power ${p.power} outside 1–6`);
-    check(p.research >= 1 && p.research <= researchLimit, `${name}: research ${p.research} outside 1–${researchLimit}`);
+    check(p.research >= 1 && p.research <= RESEARCH_LIMIT, `${name}: research ${p.research} outside 1–${RESEARCH_LIMIT}`);
     check(p.atomics >= 0, `${name}: ${p.atomics} atomics`);
     check(p.actionPenalty >= 0 && p.killZone >= 0, `${name}: negative penalty or Kill Zone`);
     check(p.finalPushTokens >= 0 && p.finalPushTokens < 3, `${name}: ${p.finalPushTokens} Final Push tokens`);

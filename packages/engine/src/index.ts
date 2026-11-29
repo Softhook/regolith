@@ -1,12 +1,11 @@
 export * from './types';
 export * from './data';
 export {
-  defaultMapFor,
+  ACTIONS_PER_TURN,
+  RESEARCH_LIMIT,
   reinforcementCard,
   hasAbility,
   hooksOf,
-  modeHasHook,
-  playerCounts,
   rulesOf,
   mechOf,
   type BarrierBreakRule,

@@ -58,11 +58,7 @@ export function DecisionOverlay({ game, dispatch, human }: { game: GameState; di
     case 'discardSkill': {
       const p = game.players[head.player];
       return (
-        <Modal
-          title={`Too many ${rulesOf(game).cards?.terms.skills ?? 'skills'}`}
-          subtitle={`${p.name}, choose a card to discard.`}
-          pc={p.color}
-        >
+        <Modal title="Too many skills" subtitle={`${p.name}, choose a card to discard.`} pc={p.color}>
           <div className="card-choice wrap">
             {p.skills.map((s, i) => (
               <CardView key={`${s.id}${i}`} id={s.id} size="md" onClick={() => dispatch({ type: 'discardSkill', skill: s.id })} />

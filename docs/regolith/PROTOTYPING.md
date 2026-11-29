@@ -77,14 +77,13 @@ through `rulesOf(state)` ([rules.ts](../../packages/engine/src/rules.ts)) and ne
 
 | Setting | Basic | Regolith |
 |---|---|---|
-| `cards` (Skills, Tactics, Expansion; starting skill draft, peek, expansion pile) | none | Regolith's decks |
-| `actionsPerTurn`, `researchLimit` | 3, 6 | 3, 6 |
-| `mapGroups` | hex, open, prepared | hex, open, prepared |
-| `ships` | the mech table with Shoot, Barrier and zone of control | same |
-| `overConquest` (§6.10) | off | off |
+| `cards` (Skills, Tactics, Reinforcements; with them the starting skill draft, peek and the Reinforcements pile) | none | Regolith's decks |
+| `mechs` | the mech table with Shoot, Barrier and zone of control | same |
+| `overClaim` (§6.10) | off | off |
 
-The movement cap, contested orbit and contested deploy, the home shipyard, missiles and Reconfigure are no
-longer switches: Regolith's rules are the engine's rules.
+The actions per turn and the top of the Research track (`ACTIONS_PER_TURN`, `RESEARCH_LIMIT` in rules.ts), the
+maps (both modes play them all), the movement cap, contested orbit and contested deploy, the home shipyard,
+missiles and Reconfigure are no longer switches: Regolith's rules are the engine's rules.
 
 Two patterns make changes cheap:
 
@@ -811,7 +810,8 @@ packages/engine/src/
 
 | To Change | File to Edit |
 |---|---|
-| Mode summary, actions per turn, cards, maps | `REGOLITH` in [rulesets.ts](../../packages/engine/src/rulesets.ts) |
+| Mode summary, cards | `REGOLITH` in [rulesets.ts](../../packages/engine/src/rulesets.ts) |
+| Actions per turn, the top of the Research track | `ACTIONS_PER_TURN`, `RESEARCH_LIMIT` in [rules.ts](../../packages/engine/src/rules.ts) |
 | Movement cap | `MAX_MOVEMENT` in [queries/movement.ts](../../packages/engine/src/queries/movement.ts) |
 | Over-claim on/off | `REGOLITH_OVER_CLAIM` in [rulesets.ts](../../packages/engine/src/rulesets.ts) |
 | Contested perimeter | `perimeterBlockers` in [queries/claim.ts](../../packages/engine/src/queries/claim.ts) |
@@ -823,8 +823,10 @@ packages/engine/src/
 ### Defining an Ability
 
 An ability is a `MechAbility` object (mechs.ts) combining UI metadata with optional engine hooks. The current
-implementation is [shoot.ts](../../packages/engine/src/abilities/shoot.ts); a small passive example
-(Beacon, not registered) would be:
+implementation is [shoot.ts](../../packages/engine/src/abilities/shoot.ts). A small passive example (Beacon, not
+built) needs a hook of its own: add `dropTargets?(state: GameState, mech: Die): Iterable<Cell>` to `MechHooks`, have
+`dropTargets` ([queries/placement.ts](../../packages/engine/src/queries/placement.ts)) add the empty spaces it gives
+for each of the player's mechs on the board, and write the ability:
 
 ```ts
 // packages/engine/src/abilities/beacon.ts
@@ -855,7 +857,6 @@ export const beacon: MechAbility = {
    | Hook | Evaluated By | Purpose / User |
    |---|---|---|
    | `stopsEnemies` | `stopZone` → `moveIndexes`, `mechReach` | Stops enemy movement when entering zone (Picket) |
-   | `dropTargets` | `dropTargets` | Additional valid cells for Drop action (Beacon) |
    | `action` (`options`, `apply`) | generic `ability` action handler | Custom active ability button & execution (Shoot, Barrier) |
 
    Barrier needed one piece of engine state no hook could hold: `GameState.barriers`, which `isEmptySpace`
@@ -865,7 +866,6 @@ export const beacon: MechAbility = {
 3. **Generic action pipeline.** Abilities with an `action` hook produce `{ type: 'ability', die, target?, to? }`.
    The UI automatically renders a button with `ability.name`, highlights valid targets, and displays
    `ability.hint` without needing UI code changes.
-4. **Cheap when unused.** Active hooks are cached per mode (`modeHasHook`).
 
 ### Mode Safety & Invariants
 

@@ -27,8 +27,8 @@ export const DECKS: Deck[] = MODES.flatMap((m): Deck[] => {
   const c = m.cards;
   if (!c) return [];
   return [
-    { id: 'skill', name: c.terms.skillDeck, cards: faces('skill', c.skills) },
-    { id: 'tactic', name: c.terms.tacticDeck, cards: faces('tactic', c.tactics) },
+    { id: 'skill', name: 'Skills', cards: faces('skill', c.skills) },
+    { id: 'tactic', name: 'Tactics', cards: faces('tactic', c.tactics) },
     { id: 'reinforcement', name: c.reinforcement.name, cards: faces('reinforcement', [c.reinforcement]) },
   ];
 });
@@ -141,5 +141,5 @@ export const cardFontCss = embeddedFonts(
   cardFontsReady,
 );
 
-/** The tile fonts: Inter ExtraBold for the objective number, JetBrains Mono for the flavour label. */
-export const tileFontCss = embeddedFonts('family=Inter:wght@800&family=JetBrains+Mono:wght@400;700', async () => {});
+/** The tile font: Inter ExtraBold, for the objective number. */
+export const tileFontCss = embeddedFonts('family=Inter:wght@800', async () => {});

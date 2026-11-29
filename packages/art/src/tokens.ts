@@ -1,25 +1,17 @@
-import type { Hsl } from './svg';
-
 /** Physical sizes (mm) and colours shared by the game and print. See docs/GRAPHICS.md §2a. */
 
 export const TILE = {
   /** One space; fits a 19 mm die with 6.5 mm around it. */
   cell: 32,
-  /** Tile trim size: 3 × 3 spaces. */
+  /** The square a tile is drawn in, 3 spaces on a side, round its flower of 7 hexes. */
   size: 96,
   bleed: 3,
-  /** Die-cut corner radius. */
-  corner: 4,
-  /** The rounded square marking where a die sits. */
+  /** The rounded square a die sits in on the player aid's tracks. */
   pad: 24,
 } as const;
 
-/**
- * Printed objective diameter per objective number: bigger numbers hold more cubes. Steps are large so the
- * number reads from size alone. Limits: 9 and 10 need > 33.2 mm for their cube pads. Under 45 mm an
- * objective clears a die in the next space; the 10, at 46.2 mm, reaches 0.6 mm under it (docs/GRAPHICS.md §2a).
- */
-export const OBJECTIVE_DIAMETER: Record<number, number> = { 7: 24.2, 8: 30.8, 9: 38.5, 10: 46.2, 11: 46.2, 12: 46.2 };
+/** How far across each objective is (mm), bigger numbers being bigger, with its cube pads inside: the game rings a starting objective at it in setup. */
+export const OBJECTIVE_DIAMETER: Record<number, number> = { 7: 24.2, 8: 30.8, 9: 38.5, 10: 46.2, 11: 46.2, 12: 46.2, 13: 46.2 };
 
 /** Cubes each objective holds (the engine's `CAPACITY`): the 11 and 12, which only the number and the claim make hard, hold two and three. */
 export const OBJECTIVE_CAPACITY: Record<number, number> = { 7: 1, 8: 2, 9: 3, 10: 4, 11: 2, 12: 3, 13: 1 };
@@ -36,8 +28,6 @@ export interface WellStyle {
   litWidth: number;
 }
 
-const SPACE_WELL: WellStyle = { fill: 0.055, shade: 0.55, shadeWidth: 0.7, lit: 0.16, litWidth: 0.35 };
-
 /**
  * A hex space's outline (tile/markings.ts `hexEdge`): a plain line along its edge, its opacity and width (mm), the
  * same as the seams between a hex map's tiles. The lines are drawn solid and faded as a group, so a side two spaces
@@ -46,57 +36,16 @@ const SPACE_WELL: WellStyle = { fill: 0.055, shade: 0.55, shadeWidth: 0.7, lit: 
 export const HEX_EDGE = { opacity: 0.35, width: 0.015 * TILE.cell } as const;
 
 /**
- * The wells printed for the spaces and the cube pads (tile/markings.ts `well`). The space wells are barely
- * filled, so the nebula shows through, and carried by their edges; the four beside an objective (where
- * dice claim it) are a shade darker. The cube wells are gentler, so the objective's surface shows
- * through; the game draws its empty cube slots with the same function.
+ * How the cube pads are sunk into an objective (tile/markings.ts `well`): gently, so its surface shows through. The
+ * game draws its empty cube slots with the same function.
  */
-export const WELL: Record<'space' | 'claim' | 'cube', WellStyle> = {
-  space: SPACE_WELL,
-  claim: { ...SPACE_WELL, fill: 0.06 },
-  cube: { fill: 0.24, shade: 0.3, shadeWidth: 0.45, lit: 0.09, litWidth: 0.25 },
-};
+export const CUBE_WELL: WellStyle = { fill: 0.24, shade: 0.3, shadeWidth: 0.45, lit: 0.09, litWidth: 0.25 };
 
 /**
- * The shared base colour every tile's background fades to at its edge, so any two tiles sit together;
- * also the game's background behind them.
+ * Each objective number's hue, which darkened outlines its printed number (tile/markings.ts) and the game's. Far
+ * apart, so the numbers differ at a glance.
  */
-export const SPACE_BASE: [number, number, number] = [228, 52, 9];
-export type ObjectiveType = 'gas' | 'rocky' | 'ice' | 'lava' | 'ocean';
-
-export interface ObjectiveFamily {
-  /** Signature hue: atmosphere, glow and the number's outline. Each objective varies it a little. */
-  hue: number;
-  /** The back light on the far edge: a contrasting colour, cool behind the warm worlds and warm behind the cool ones. */
-  backLight: Hsl;
-  /** Objective types this number comes in; a full set cycles through them. */
-  types: ObjectiveType[];
-}
-
-/** Back lights: warm behind the cool worlds (7, 9), cool behind the warm ones (8, 10). */
-const WARM_BACK_LIGHT: Hsl = [28, 95, 66];
-const COOL_BACK_LIGHT: Hsl = [196, 90, 70];
-
-/**
- * Objective number → look. The objective carries the number's identity, so each number has its own kind of
- * world and its own colours, far apart in hue *and* lightness so they also differ for colour-blind
- * players: 7 small green-and-blue Earth-like worlds, 8 golden banded gas giants, 9 white ice worlds and
- * pale ice giants (the lightest), 10 big black-and-red molten worlds (the darkest). These are
- * the base hues: objectives vary around them and sometimes take an off-type colour (objective.ts).
- */
-export const OBJECTIVE_FAMILY: Record<number, ObjectiveFamily> = {
-  7: { hue: 150, backLight: WARM_BACK_LIGHT, types: ['ocean'] },
-  8: { hue: 38, backLight: COOL_BACK_LIGHT, types: ['gas'] },
-  9: { hue: 195, backLight: WARM_BACK_LIGHT, types: ['ice', 'gas'] },
-  10: { hue: 6, backLight: COOL_BACK_LIGHT, types: ['lava'] },
-  // The Mass Driver, the Deep Space Array and the Citadel: never drawn as objectives, but they carry a name, a number's outline and a hue.
-  11: { hue: 215, backLight: WARM_BACK_LIGHT, types: ['rocky'] },
-  12: { hue: 28, backLight: COOL_BACK_LIGHT, types: ['rocky'] },
-  13: { hue: 275, backLight: WARM_BACK_LIGHT, types: ['rocky'] },
-};
-
-/** Nebula hues stay between blue and pink-purple, so every tile's sky belongs to one set. */
-export const NEBULA_HUES: [number, number] = [215, 330];
+export const OBJECTIVE_HUE: Record<number, number> = { 7: 150, 8: 38, 9: 195, 10: 6, 11: 215, 12: 28, 13: 275 };
 
 /** The printed objective number (font size, mm), drawn where the spaces meet at the objective's bottom right. */
 export const NUMBER_TEXT = { size: 14, sizeTwoDigits: 12.5 } as const;

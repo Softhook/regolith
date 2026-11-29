@@ -1,17 +1,14 @@
 /**
- * Picket: an enemy mech that moves into a space next to this one must stop there. Next to is a side away
- * (adjacent): any of a hex's 6 sides.
+ * Picket, every mech's zone of control (mechs.ts MECHS): an enemy mech that moves into a space next to this one, any
+ * of a hex's 6 sides, must stop there, though it may still attack from there. A rule rather than an ability, so it has
+ * no rules text of its own, only its hook.
  */
 import { grid } from '../board';
-import type { MechAbility } from '../mechs';
+import type { MechHooks } from '../mechs';
 
-export const picket: MechAbility = {
-  ability: {
-    name: 'Picket',
-    text: 'An enemy mech that moves into a space next to this mech (not diagonally) must stop there. It may still attack from there.',
-  },
+export const picket: { hooks: MechHooks } = {
   hooks: {
-    // Not diagonally, as most mechs can't attack diagonally from where they stop; Ice Tunnels don't count.
+    // The spaces that share a side with this one; an Ice Tunnel doesn't count.
     stopsEnemies: (state, _mech, index) => grid(state.board).ortho[index],
   },
 };

@@ -1,4 +1,4 @@
-import { CUBE_PAD, FONTS, HEX_EDGE, OBJECTIVE_CAPACITY, OBJECTIVE_FAMILY, TILE, WELL, type WellStyle } from '../tokens';
+import { CUBE_PAD, CUBE_WELL, FONTS, HEX_EDGE, OBJECTIVE_CAPACITY, OBJECTIVE_HUE, TILE, type WellStyle } from '../tokens';
 import { icon } from '../icons';
 import { hex, n, type Fragment } from '../svg';
 import { MID, TILE_SPOTS, cubePadCentres, hexCorners, numberGlyph, numberPlacement, type Spot } from './geometry';
@@ -81,9 +81,9 @@ export function markings(spec: TileSpec, part: 'spaces' | 'objective'): Fragment
   if (hasObjective && part === 'objective') {
     const p = { x: MID, y: MID };
     for (const q of cubePadCentres(OBJECTIVE_CAPACITY[spec.number], p.x, p.y))
-      body += well(q.x, q.y, CUBE_PAD.size, CUBE_PAD.corner, WELL.cube);
+      body += well(q.x, q.y, CUBE_PAD.size, CUBE_PAD.corner, CUBE_WELL);
     const num = numberPlacement(spec.number);
-    const hue = OBJECTIVE_FAMILY[spec.number].hue;
+    const hue = OBJECTIVE_HUE[spec.number];
     // White with a dark outline reads on any objective surface and on the space around it. The outline
     // is a second copy underneath; a 9's bar (`numberGlyph`) is painted like the digit.
     const cx = p.x + num.x;

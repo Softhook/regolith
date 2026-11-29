@@ -31,18 +31,11 @@ const REGOLITH: RuleSet = {
   name: 'Full Game',
   title: 'Regolith',
   summary: 'The full game with cards and research.',
-  actionsPerTurn: 3,
-  researchLimit: 6,
   cards: {
     skills: REGOLITH_DECKS.skills,
     tactics: REGOLITH_DECKS.tactics,
     reinforcement: REGOLITH_DECKS.reinforcements[0],
-    startingSkillDraft: true,
-    peek: true,
-    reinforcementPile: true,
-    terms: { skill: 'skill', skills: 'skills', skillDeck: 'Skills', tacticDeck: 'Tactics' },
   },
-  mapGroups: ['hex', 'open', 'prepared'],
   mechs: MECHS,
   overClaim: REGOLITH_OVER_CLAIM,
 };

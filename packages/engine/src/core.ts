@@ -8,7 +8,7 @@ import type { SkillEffect } from './effects';
 import { die } from './lookups';
 import { actionsClosed, canProspectors, canGainResearch, canUseAbility, takeOverAt, usedThisTurn } from './queries';
 import { d6 } from './rng';
-import { rulesOf, mechOf } from './rules';
+import { RESEARCH_LIMIT, mechOf } from './rules';
 import { activeSkills, anySkill, hasSkill, stealableSkill } from './skillRules';
 import {
   RuleError,
@@ -234,7 +234,7 @@ export function requireSkill(s: GameState, p: PlayerId, skill: SkillEffect) {
 
 export function gainResearch(s: GameState, p: PlayerId, n: number) {
   if (!canGainResearch(s, p)) return;
-  s.players[p].research = Math.min(rulesOf(s).researchLimit, s.players[p].research + n);
+  s.players[p].research = Math.min(RESEARCH_LIMIT, s.players[p].research + n);
 }
 
 /**
@@ -293,7 +293,6 @@ export function destroyedEnemyMech(s: GameState, winner: PlayerId, power: number
   const ownTurn = winner === s.turn.player;
   const ctx = { first, ownTurn, ownActionPhase: ownTurn && s.turn.phase === 'actions' };
   const pl = s.players[winner];
-  const limit = rulesOf(s).researchLimit;
   // Where the tracks will stand, for logging what each skill really adds: the stakes come first.
   let res = pl.research;
   let pow = Math.min(6, pl.power + power);
@@ -302,7 +301,7 @@ export function destroyedEnemyMech(s: GameState, winner: PlayerId, power: number
     const b = rule.onDestroy?.(ctx) ?? {};
     const got: Gains = {
       actions: b.actions,
-      research: b.research && canGainResearch(s, winner) ? Math.min(limit, res + b.research) - res : 0,
+      research: b.research && canGainResearch(s, winner) ? Math.min(RESEARCH_LIMIT, res + b.research) - res : 0,
       power: b.power ? Math.min(6, pow + b.power) - pow : 0,
     };
     res += got.research!;

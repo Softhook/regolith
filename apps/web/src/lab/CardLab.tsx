@@ -46,11 +46,7 @@ const SORTERS: Record<Sort, (a: CardFace, b: CardFace) => number> = {
 function cardNote(face: CardFace): string {
   const def = card(face.id);
   const from = def.from?.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-  const where = !from
-    ? 'New in Regolith'
-    : def.status === 'community'
-      ? `Copy of Community ${from}`
-      : `From Community ${from} (${def.status})`;
+  const where = from ? `From Community ${from} (${def.status})` : 'New in Regolith';
   return `${where}${def.art ? ` · art: ${def.art.title}` : ''}`;
 }
 

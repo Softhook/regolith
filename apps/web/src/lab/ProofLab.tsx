@@ -43,8 +43,8 @@ export function ProofLab() {
     <LabPage page="proof" main={<SheetPreview src={detail} alt="Press test" w={PAGE.w} h={PAGE.h} />}>
       <p className="lab-note">
         Print it at 100 % (no fit to page) on the press and stock of the real run, from the same file the pieces will go as: the CMYK PDF
-        for a service that wants CMYK, the PNG for one that converts RGB itself. Check that the ramp steps stay apart, the wells and nebula
-        show, the text is clean and the colours tell apart.
+        for a service that wants CMYK, the PNG for one that converts RGB itself. Check that the ramp steps stay apart, the outlines and
+        wells show, the text is clean and the colours tell apart.
       </p>
       <div className="lab-controls">
         <button className="btn btn-primary" disabled={busy} onClick={() => run((p) => exportCmykPdf(PAGE, page, deep, p))}>
