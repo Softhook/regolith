@@ -32,16 +32,17 @@ export function Market({
   const strategicPlanPick = legal.can('strategicPlanTactic');
   const picking = legal.can('takeCard') || strategicPlanPick;
   const m = game.market;
+  /** Strategic Plan's free Tactic: a face-up Tactic or, as a Tactic for it, a Reinforcements card (RULES.md ruling 4). */
   const canStrategicPlanStore = (deck: DeckKind | 'reinforcement', index: number) =>
-    deck === 'tactic' && legal.can('strategicPlanTactic', (a) => a.index === index);
+    deck !== 'skill' && legal.can('strategicPlanTactic', (a) => (a.deck ?? 'tactic') === deck && a.index === index);
   const canTake = (deck: DeckKind | 'reinforcement', index: number) =>
     canStrategicPlanStore(deck, index) || legal.can('takeCard', (a) => a.deck === deck && a.index === index);
   const canStore = (deck: DeckKind | 'reinforcement', index: number) =>
     legal.can('takeCard', (a) => a.deck === deck && a.index === index && !!a.store);
   /** Takes the card (Strategic Plan: stores it, or asks whether to), or else shows it. */
-  const clickCard = (deck: DeckKind, index: number, id: string) => {
-    if (canStrategicPlanStore(deck, index)) dispatch({ type: 'strategicPlanTactic', index });
-    else if (canStore(deck, index)) setStrategicPlanChoice({ id, index });
+  const clickCard = (deck: DeckKind | 'reinforcement', index: number, id: string) => {
+    if (canStrategicPlanStore(deck, index)) dispatch({ type: 'strategicPlanTactic', index, ...(deck === 'reinforcement' && { deck }) });
+    else if (canStore(deck, index)) setStrategicPlanChoice({ id, deck, index });
     else if (canTake(deck, index)) dispatch({ type: 'takeCard', deck, index });
     else setViewingCard(id);
   };
@@ -50,7 +51,9 @@ export function Market({
   const reinforcement = reinforcementCard(game);
   const [viewing, setViewing] = useState<DeckKind | null>(null);
   const [viewingCard, setViewingCard] = useState<string | null>(null);
-  const [strategicPlanChoice, setStrategicPlanChoice] = useState<{ id: string; index: number } | null>(null);
+  const [strategicPlanChoice, setStrategicPlanChoice] = useState<{ id: string; deck: DeckKind | 'reinforcement'; index: number } | null>(
+    null,
+  );
   const { open, toggle } = useCollapse(picking);
   const list = useMediaQuery(LIST);
   const section = useRef<HTMLElement>(null);
@@ -130,8 +133,9 @@ export function Market({
     />
   );
 
-  const takeStrategicPlan = (index: number, store: boolean) => {
-    dispatch({ type: 'takeCard', deck: 'tactic', index, ...(store && { store }) });
+  const takeStrategicPlan = (store: boolean) => {
+    const { deck, index } = strategicPlanChoice!;
+    dispatch({ type: 'takeCard', deck, index, ...(store && { store }) });
     setStrategicPlanChoice(null);
   };
   const strategicPlanDialog = strategicPlanChoice && (
@@ -144,10 +148,10 @@ export function Market({
         <CardView id={strategicPlanChoice.id} size="md" />
       </div>
       <div className="modal-actions">
-        <button type="button" className="btn" onClick={() => takeStrategicPlan(strategicPlanChoice.index, false)}>
+        <button type="button" className="btn" onClick={() => takeStrategicPlan(false)}>
           Play immediately
         </button>
-        <button type="button" className="btn btn-primary" onClick={() => takeStrategicPlan(strategicPlanChoice.index, true)}>
+        <button type="button" className="btn btn-primary" onClick={() => takeStrategicPlan(true)}>
           Store tactic
         </button>
       </div>
@@ -216,16 +220,14 @@ export function Market({
           id={reinforcement.id}
           size="sm"
           art={!list}
-          onClick={
-            canReinforce ? () => dispatch({ type: 'takeCard', deck: 'reinforcement', index: 0 }) : () => setViewingCard(reinforcement.id)
-          }
+          onClick={() => clickCard('reinforcement', 0, reinforcement.id)}
           className={`market-card ${m.reinforcements ? '' : 'empty'} ${canReinforce ? 'takeable' : ''}`}
         />
       </div>
       {strategicPlanPick && (
         <button
           className="btn btn-ghost market-refresh"
-          title={`${cardName('strategic-plan')}: you may take and store a face-up tactic`}
+          title={`${cardName('strategic-plan')}: you may take and store a face-up tactic or a ${cardName('reinforcements')} card`}
           onClick={() => dispatch({ type: 'strategicPlanTactic' })}
         >
           Don't store a tactic

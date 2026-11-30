@@ -4,7 +4,7 @@
  * runs them after every action in development builds.
  */
 import { key } from './board';
-import { effectOf, MAPS } from './data';
+import { cardKind, effectOf, MAPS } from './data';
 import { dealt } from './effects';
 import { skillLimit } from './queries';
 import { RESEARCH_LIMIT, rulesOf } from './rules';
@@ -81,9 +81,14 @@ export function checkInvariants(s: GameState): string[] {
     const count = (id: string) => actual.set(id, (actual.get(id) ?? 0) + 1);
     const m = s.market;
     [m.skillDeck, m.skillRow, m.skillDiscard, m.tacticDeck, m.tacticRow, m.tacticDiscard].forEach((pile) => pile.forEach(count));
+    // Reinforcements cards are a pile and the ones stored with Strategic Plan; a used one leaves the game.
+    let reinforcements = m.reinforcements;
     for (const p of s.players) {
       p.skills.forEach((sk) => count(sk.id));
-      p.storedTactics.forEach(count);
+      for (const id of p.storedTactics) {
+        if (cardKind(id) === 'reinforcement') reinforcements++;
+        else count(id);
+      }
     }
     for (const head of s.pending) if (head.kind === 'skillDraft') head.options.forEach(count);
     for (const p of s.players) {
@@ -96,7 +101,8 @@ export function checkInvariants(s: GameState): string[] {
       check(want === got, `card ${id}: ${got} in play, expected ${want}`);
     }
     check(m.skillRow.length <= 3 && m.tacticRow.length <= 3, 'more than 3 face-up cards in a row');
-    check(m.reinforcements >= 0, `${m.reinforcements} Reinforcements cards`);
+    // setup.ts deals a pile of one more than the players.
+    check(m.reinforcements >= 0 && reinforcements <= s.players.length + 1, `${reinforcements} Reinforcements cards`);
   } else {
     const m = s.market;
     const empty = [m.skillDeck, m.skillRow, m.skillDiscard, m.tacticDeck, m.tacticRow, m.tacticDiscard].every((x) => !x.length);

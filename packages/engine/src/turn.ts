@@ -1,7 +1,7 @@
 /** Turn structure: start of turn, the end-of-turn card phase, and passing the turn on. */
 import { checkTakeOver, emptyTurn, gainResearch, log, name, type PendingOf } from './core';
 import { cellOf, salvageYard, mechsOnBoard } from './lookups';
-import { discoveryAt, canArmsDeal, canShunt, canTakeAnyCard, takeOverTargets, startSlots } from './queries';
+import { discoveryAt, canArmsDeal, canReinforce, canShunt, canTakeAnyCard, takeOverTargets, startSlots } from './queries';
 import { next } from './rng';
 import { ACTIONS_PER_TURN, rulesOf } from './rules';
 import { activeSkills, ruleOf, stealableSkill, type TurnBonus } from './skillRules';
@@ -173,8 +173,8 @@ const AUTO_RESOLVE: { [K in Pending['kind']]?: (s: GameState, head: PendingOf<K>
     s.pending.shift();
     return true;
   },
-  strategicPlanTactic(s) {
-    if (s.market.tacticRow.length) return false;
+  strategicPlanTactic(s, head) {
+    if (s.market.tacticRow.length || canReinforce(s, head.player)) return false;
     s.pending.shift();
     return true;
   },

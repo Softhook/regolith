@@ -65,7 +65,11 @@ const DECISION_BRUTE_FORCE: { [K in Pending['kind']]: (s: GameState) => Action[]
   headhunter: () => CARD_IDS.map((skill) => ({ type: 'headhunter', skill })),
   strategicPlanTactic: () => [
     { type: 'strategicPlanTactic' },
-    ...ROW_INDEXES.map((index) => ({ type: 'strategicPlanTactic', index }) as const),
+    { type: 'strategicPlanTactic', deck: 'reinforcement' },
+    ...ROW_INDEXES.flatMap((index) => [
+      { type: 'strategicPlanTactic', index } as const,
+      { type: 'strategicPlanTactic', deck: 'reinforcement', index } as const,
+    ]),
   ],
   stolenFlag: () => [
     { type: 'stolenFlag', take: true },

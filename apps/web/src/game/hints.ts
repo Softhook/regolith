@@ -29,7 +29,7 @@ export function hintFor(game: GameState, sel: Sel): string {
       case 'takeCard':
         return `Take ${head.count} card${head.count > 1 ? 's' : ''} from the market below${canArmsDeal(game) ? `, or take an atomic instead of a card earned by claiming (${cardName('arms-deal')})` : ''}.`;
       case 'strategicPlanTactic':
-        return `${cardName('strategic-plan')}: you may take a face-up tactic from the market below and store it.`;
+        return `${cardName('strategic-plan')}: you may take a face-up tactic or a ${cardName('reinforcements')} card from the market below and store it.`;
       case 'reinforcements':
         return 'Place your new mech on the perimeter of one of your objectives, or send it to your salvage yard.';
       case 'orbitalCannon':

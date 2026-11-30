@@ -64,7 +64,9 @@ function leaving(was: GameState, game: GameState) {
   ];
   return game.log.flatMap((e) => {
     if (e.id <= before || e.player === undefined) return [];
-    if (e.event === 'reinforcement' && was.market.reinforcements > game.market.reinforcements) {
+    // A Reinforcements card from the pile: played at once, or stored with Strategic Plan.
+    const reinforcement = e.event === 'reinforcement' || (e.event === 'cardTaken' && e.card === reinforcementCard(game).id);
+    if (reinforcement && was.market.reinforcements > game.market.reinforcements) {
       return [{ id: e.id, card: reinforcementCard(game).id, player: e.player, index: undefined as number | undefined }];
     }
     if ((e.event !== 'cardTaken' && e.event !== 'cardPlayed') || !e.card) return [];

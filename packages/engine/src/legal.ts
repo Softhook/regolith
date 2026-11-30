@@ -2,7 +2,7 @@
 import { same, spaces } from './board';
 import { tryApply } from './engine';
 import type { PendingOf } from './core';
-import { barrierAt, reserve, salvageYard, mechsOnBoard } from './lookups';
+import { barrierAt, salvageYard, mechsOnBoard } from './lookups';
 import {
   actionsClosed,
   attackLaunches,
@@ -11,6 +11,7 @@ import {
   canGainResearch,
   canMoveDie,
   canPlayStoredTactic,
+  canReinforce,
   canRefit,
   canUseAbility,
   carryOptions,
@@ -69,7 +70,11 @@ const DECISION_CANDIDATES: { [K in Pending['kind']]: (s: GameState, head: Pendin
       out.push({ type: 'takeCard', deck: 'tactic', index });
       if (strategicPlan) out.push({ type: 'takeCard', deck: 'tactic', index, store: true });
     });
-    if (m.reinforcements > 0 && reserve(s, head.player).length) out.push({ type: 'takeCard', deck: 'reinforcement', index: 0 });
+    if (canReinforce(s, head.player)) {
+      out.push({ type: 'takeCard', deck: 'reinforcement', index: 0 });
+      // For Strategic Plan, a Reinforcements card is a Tactic (RULES.md ruling 4).
+      if (strategicPlan) out.push({ type: 'takeCard', deck: 'reinforcement', index: 0, store: true });
+    }
     out.push({ type: 'armsDeal' });
     return out;
   },
@@ -96,9 +101,10 @@ const DECISION_CANDIDATES: { [K in Pending['kind']]: (s: GameState, head: Pendin
     ),
   ],
   headhunter: (s) => [...new Set(s.market.skillDeck)].map((skill) => ({ type: 'headhunter', skill })),
-  strategicPlanTactic: (s) => [
+  strategicPlanTactic: (s, head) => [
     { type: 'strategicPlanTactic' } as const,
     ...s.market.tacticRow.map((_, index) => ({ type: 'strategicPlanTactic', index }) as const),
+    ...(canReinforce(s, head.player) ? [{ type: 'strategicPlanTactic', deck: 'reinforcement', index: 0 } as const] : []),
   ],
   stolenFlag: () => [
     { type: 'stolenFlag', take: true },

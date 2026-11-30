@@ -70,6 +70,8 @@ const TACTIC_VALUE: Record<string, number> = {
   'kinetic-shunt': 50,
   'kill-zone': 45,
   invasion: 40,
+  // For Strategic Plan, a Tactic too (RULES.md ruling 4); picked from the pile, it won about as often as Forced March.
+  reinforcements: 60,
 } satisfies Partial<Record<TacticEffect, number>>;
 
 export function storedTacticValue(id: string): number {

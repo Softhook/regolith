@@ -294,7 +294,7 @@ function destroyed(c: Step, w: PlayerId, v: PlayerId, inCombat: boolean) {
 export function cardTaken(before: GameState, action: Action, after: GameState): { id: string; p: PlayerId; played: boolean } | undefined {
   const head = before.pending[0];
   if (action.type === 'takeCard' && head?.kind === 'takeCard') {
-    if (action.deck === 'reinforcement') return { id: reinforcementCard(before).id, p: head.player, played: true };
+    if (action.deck === 'reinforcement') return { id: reinforcementCard(before).id, p: head.player, played: !action.store };
     // Taking the oldest card may only open a peek at the deck; the card is taken by the peekChoice.
     if (after.pending[0]?.kind === 'peek' && after.pending[0].player === head.player) return;
     const row = action.deck === 'skill' ? before.market.skillRow : before.market.tacticRow;
@@ -305,7 +305,8 @@ export function cardTaken(before: GameState, action: Action, after: GameState): 
     return { id: action.takeTop ? head.top : row[2], p: head.player, played: head.deck === 'tactic' && !head.store };
   }
   if (action.type === 'strategicPlanTactic' && head?.kind === 'strategicPlanTactic' && action.index !== undefined) {
-    return { id: before.market.tacticRow[action.index], p: head.player, played: false };
+    const id = action.deck === 'reinforcement' ? reinforcementCard(before).id : before.market.tacticRow[action.index];
+    return { id, p: head.player, played: false };
   }
   if ((action.type === 'draftSkill' && head?.kind === 'skillDraft') || (action.type === 'headhunter' && head?.kind === 'headhunter')) {
     return { id: action.skill, p: head.player, played: false };
@@ -487,8 +488,13 @@ const ORACLES: ((c: Step) => void)[] = [
       else c.fire(strategicPlan);
     }
     const head = before.pending[0];
-    if (legal && head?.kind === 'takeCard' && held(before, head.player, 'strategic-plan') && before.market.tacticRow.length) {
-      if (!legal.some((a) => a.type === 'takeCard' && a.store)) c.fail('strategic-plan', 'no option to store a Tactic');
+    if (legal && head?.kind === 'takeCard' && held(before, head.player, 'strategic-plan')) {
+      if (before.market.tacticRow.length && !legal.some((a) => a.type === 'takeCard' && a.deck === 'tactic' && a.store))
+        c.fail('strategic-plan', 'no option to store a Tactic');
+      // RULES.md ruling 4: for Strategic Plan, a Reinforcements card is a Tactic.
+      const reinforce = legal.some((a) => a.type === 'takeCard' && a.deck === 'reinforcement' && !a.store);
+      if (reinforce !== legal.some((a) => a.type === 'takeCard' && a.deck === 'reinforcement' && a.store))
+        c.fail('strategic-plan', 'Reinforcements not offered to store');
     }
     const p = before.turn.player;
     if (

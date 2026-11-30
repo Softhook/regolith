@@ -41,6 +41,7 @@ import {
   skillLimit,
 } from './queries';
 import { shuffle } from './rng';
+import { reinforcementCard } from './rules';
 import { anySkill, ruleOf } from './skillRules';
 import type { DeckKind, GameState, PlayerId, PlayerState } from './types';
 
@@ -155,22 +156,33 @@ function gainCard(s: GameState, p: PlayerId, id: string) {
   }
 }
 
-/** A Tactic is discarded and its effect resolves. */
+/** A Tactic is discarded and its effect resolves. A stored Reinforcements card leaves the game, as the pile's do. */
 function playTactic(s: GameState, p: PlayerId, id: string, message: string) {
   log(s, message, p, 'cardPlayed').card = id;
-  s.market.tacticDiscard.push(id);
+  if (cardKind(id) !== 'reinforcement') s.market.tacticDiscard.push(id);
   const effect = TACTIC_EFFECTS[effectOf(id) as TacticEffect] as TacticEffectFn | undefined;
   if (!effect) throw new Error(`Unhandled tactic ${id}`);
   effect(s, p);
 }
 
-/** Gains a card just taken, or with Strategic Plan stores the Tactic instead of playing it. */
+/**
+ * Gains a card just taken, or with Strategic Plan stores the Tactic instead of playing it. For Strategic Plan,
+ * a Reinforcements card is a Tactic (RULES.md ruling 4).
+ */
 function takeOrStore(s: GameState, p: PlayerId, id: string, store: boolean | undefined) {
   if (!store) return gainCard(s, p, id);
   const pl = s.players[p];
   tally(s, p, 'cardsTaken');
   pl.storedTactics.push(id);
   log(s, `${pl.name} stores ${card(id).name} (${cardName('strategic-plan')}).`, p, 'cardTaken').card = id;
+}
+
+/** Strategic Plan: takes a Reinforcements card from the pile to store it; with no reserve mech, it would do nothing. */
+function storeReinforcement(s: GameState, p: PlayerId) {
+  if (s.market.reinforcements <= 0) fail(`No ${cardName('reinforcements')} cards left`);
+  if (!reserve(s, p).length) fail('Your reserve is empty');
+  s.market.reinforcements--;
+  takeOrStore(s, p, reinforcementCard(s).id, true);
 }
 
 /** Moves a player's remaining picks to the Forced March turn's card phase. */
@@ -193,10 +205,15 @@ export const cardHandlers = {
   takeCard(s, a) {
     const head = headOf(s, 'takeCard', 'Not taking a card');
     const p = head.player;
-    if (a.store && (a.deck !== 'tactic' || !anySkill(s, p, (r) => r.storeTactics)))
+    if (a.store && (a.deck === 'skill' || !anySkill(s, p, (r) => r.storeTactics)))
       fail(`Only a Tactic can be stored, with ${cardName('strategic-plan')}`);
     if (a.deck === 'reinforcement') {
       if (a.index !== 0) fail(`The ${cardName('reinforcements')} pile has one face-up card`);
+      if (a.store) {
+        storeReinforcement(s, p);
+        consumeCardPick(s);
+        return;
+      }
       const res = reserve(s, p);
       if (s.market.reinforcements <= 0) fail(`No ${cardName('reinforcements')} cards left`);
       if (!res.length) fail('Your reserve is empty');
@@ -247,7 +264,8 @@ export const cardHandlers = {
     pl.skills.splice(i, 1);
     if (effectOf(a.skill) === 'final-push') pl.finalPushTokens = 0;
     if (ruleOf(a.skill).storeTactics && pl.storedTactics.length) {
-      s.market.tacticDiscard.push(...pl.storedTactics);
+      // Stored Reinforcements cards leave the game, as used ones do.
+      s.market.tacticDiscard.push(...pl.storedTactics.filter((id) => cardKind(id) !== 'reinforcement'));
       pl.storedTactics.length = 0;
     }
     s.market.skillDiscard.push(a.skill);
@@ -325,12 +343,19 @@ export const cardHandlers = {
     s.barriers = s.barriers.map((x) => (x === b ? { ...b, r: a.to.r, c: a.to.c } : x));
     logTo(s, head.player, `${name(s, head.player)} pushes a barrier`, a.to);
   },
-  /** Strategic Plan: "When you take this Skill, you may take and store a Tactic." */
+  /** Strategic Plan: "Get a free Tactic with this card": a face-up Tactic or a Reinforcements card, stored (RULES.md ruling 4). */
   strategicPlanTactic(s, a) {
     const head = headOf(s, 'strategicPlanTactic', 'Not storing a tactic');
     if (a.index === undefined) {
+      if (a.deck) fail('Choose a card');
       s.pending.shift();
       log(s, `${name(s, head.player)} does not store a tactic.`, head.player);
+      return;
+    }
+    if (a.deck === 'reinforcement') {
+      if (a.index !== 0) fail(`The ${cardName('reinforcements')} pile has one face-up card`);
+      storeReinforcement(s, head.player);
+      s.pending.shift();
       return;
     }
     const id = takeFromRow(s, 'tactic', a.index);
@@ -377,7 +402,7 @@ export const cardHandlers = {
     const idx = pl.storedTactics.indexOf(a.card);
     if (idx === -1) fail('Card not in stored tactics');
     pl.storedTactics.splice(idx, 1);
-    t.storedTacticPlayed = true;
+    t.storedTacticPlayed = a.card;
     t.actionsLeft = 0;
     playTactic(s, p, a.card, `${pl.name} plays stored tactic ${card(a.card).name}.`);
   },

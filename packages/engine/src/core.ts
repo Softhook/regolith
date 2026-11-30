@@ -169,7 +169,7 @@ export function emptyTurn(player: PlayerId, number: number): TurnState {
     bonus: false,
     offTurnCubes: [],
     prospectorsUsed: false,
-    storedTacticPlayed: false,
+    storedTacticPlayed: null,
     acted: false,
   };
 }

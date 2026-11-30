@@ -154,8 +154,8 @@ export interface TurnState {
   offTurnCubes: PlayerId[];
   /** Prospectors: whether the additional Move or Research action was used this turn. */
   prospectorsUsed: boolean;
-  /** Strategic Plan: whether a stored Tactic was played this turn. */
-  storedTacticPlayed: boolean;
+  /** Strategic Plan: the stored Tactic played this turn, if one was. */
+  storedTacticPlayed: string | null;
   /** Whether an action was spent this turn (free abilities don't count). */
   acted: boolean;
 }
@@ -351,8 +351,11 @@ export type Action =
   | { type: 'stolenFlag'; take: boolean }
   | { type: 'signalJammer'; skill?: string }
   | { type: 'strategicPlanPlay'; card: string }
-  /** Strategic Plan, when taken: store the face-up Tactic at `index`, or none if left out. */
-  | { type: 'strategicPlanTactic'; index?: number }
+  /**
+   * Strategic Plan, when taken: store the face-up Tactic at `index`, or a Reinforcements card (`deck`, index 0),
+   * or none if `index` is left out.
+   */
+  | { type: 'strategicPlanTactic'; deck?: 'reinforcement'; index?: number }
   | { type: 'invasionReroll'; die: string }
   | { type: 'invasionDrop'; die: string; to: Cell }
   | { type: 'invasionDone' };

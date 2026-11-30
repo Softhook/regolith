@@ -73,7 +73,7 @@ export const SHAPES: { [K in Action['type']]: Shape<K> } = {
   stolenFlag: { take: bool },
   signalJammer: { skill: opt(str) },
   strategicPlanPlay: { card: str },
-  strategicPlanTactic: { index: opt(index) },
+  strategicPlanTactic: { deck: opt(oneOf('reinforcement')), index: opt(index) },
   invasionReroll: { die: str },
   invasionDrop: { die: str, to: cell },
   invasionDone: {},

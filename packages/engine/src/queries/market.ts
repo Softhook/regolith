@@ -12,11 +12,13 @@ export function canTakeCard(state: GameState, player: PlayerId, id: string): boo
   return effectOf(id) !== 'reinforcements' || reserve(state, player).length > 0;
 }
 
+/** Whether the player may take a Reinforcements card from the pile, to play or (Strategic Plan) to store. */
+export function canReinforce(state: GameState, player: PlayerId): boolean {
+  return state.market.reinforcements > 0 && reserve(state, player).length > 0;
+}
+
 /** Whether there is anything the player could do with a card pick. */
 export function canTakeAnyCard(state: GameState, player: PlayerId): boolean {
   const m = state.market;
-  return (
-    [...m.skillRow, ...m.tacticRow].some((id) => canTakeCard(state, player, id)) ||
-    (m.reinforcements > 0 && reserve(state, player).length > 0)
-  );
+  return [...m.skillRow, ...m.tacticRow].some((id) => canTakeCard(state, player, id)) || canReinforce(state, player);
 }

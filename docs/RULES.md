@@ -203,9 +203,11 @@ which are also their ids.
 3. **Stolen Flag.** A player who takes it from another discards down to their skill limit at once,
    but not the Stolen Flag. A stolen one works at once. Whenever it starts working (stolen, at the end of the
    turn it was taken, or back after Signal Jammer), a player with Power 4 or more gains Take Over at once.
-4. **Strategic Plan.** Only Tactics can be stored. At the end of each turn a player may play one
-   stored Tactic, even when ending the turn with actions unused, which are lost. Its free Tactic comes with it
-   however it is gained, as a starting Skill too.
+4. **Strategic Plan.** Only Tactics can be stored, and for Strategic Plan a Reinforcements card is a Tactic: it
+   may be stored when taken, or taken from its pile as the free Tactic, by a player with a reserve mech. At the
+   end of each turn a player may play one stored Tactic, even when ending the turn with actions unused, which are
+   lost. Its free Tactic comes with it however it is gained, as a starting Skill too. A stored Reinforcements
+   card, once played or lost with Strategic Plan, leaves the game as a used one does.
 5. **Peek with an empty deck.** Taking the oldest face-up card first reshuffles the discards into a new deck,
    as for any draw, and the peek goes ahead. No peek only when the deck and its discards are both empty.
 6. **Engineering.** After any refit, ±1, even onto a number already shown this turn. No wrap

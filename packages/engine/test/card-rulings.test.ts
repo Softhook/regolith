@@ -184,7 +184,7 @@ describe('Strategic Plan', () => {
     s = apply(s, { type: 'strategicPlanPlay', card: 'r-power-grab' });
     expect(s.players[me].storedTactics).toEqual([]);
     expect(s.players[me].power).toBe(5); // Power Grab gives +2 power
-    expect(s.turn.storedTacticPlayed).toBe(true);
+    expect(s.turn.storedTacticPlayed).toBe('r-power-grab');
   });
 
   it('allows playing a stored tactic even if ending turn with unused actions', () => {
@@ -200,7 +200,7 @@ describe('Strategic Plan', () => {
     expect(s.players[me].storedTactics).toEqual([]);
     expect(s.players[me].power).toBe(5);
     expect(s.turn.actionsLeft).toBe(0);
-    expect(s.turn.storedTacticPlayed).toBe(true);
+    expect(s.turn.storedTacticPlayed).toBe('r-power-grab');
     expect(legalActions(s)).toEqual([{ type: 'endTurn' }]);
 
     // Attempting further actions/abilities fails
@@ -222,6 +222,7 @@ describe('Strategic Plan', () => {
       { type: 'strategicPlanTactic' },
       { type: 'strategicPlanTactic', index: 0 },
       { type: 'strategicPlanTactic', index: 1 },
+      { type: 'strategicPlanTactic', deck: 'reinforcement', index: 0 },
     ]);
 
     s = apply(s, { type: 'strategicPlanTactic', index: 1 });
@@ -230,7 +231,7 @@ describe('Strategic Plan', () => {
     expect(s.pending[0]).toMatchObject({ kind: 'takeCard', count: 1 });
   });
 
-  it('may decline the tactic, and skips the choice when no tactic is face up', () => {
+  it('may decline the tactic, and skips the choice when no tactic is face up and no Reinforcements can be taken', () => {
     let s = cardGame();
     const me = s.turn.player;
     s.market.skillRow = ['r-strategic-plan', 'r-tune-up'];
@@ -245,6 +246,7 @@ describe('Strategic Plan', () => {
     t.market.skillRow = ['r-strategic-plan'];
     t.market.tacticRow = [];
     t.market.tacticDeck = [];
+    t.market.reinforcements = 0;
     t.pending = [{ kind: 'takeCard', player: t.turn.player, count: 2 }];
     t = apply(t, { type: 'takeCard', deck: 'skill', index: 0 });
     expect(t.pending[0]).toMatchObject({ kind: 'takeCard', count: 1 });
@@ -310,6 +312,68 @@ describe('Strategic Plan', () => {
     s = apply(s, { type: 'discardSkill', skill: 'r-strategic-plan' });
     expect(s.players[me].storedTactics).toEqual([]);
     expect(s.market.tacticDiscard).toContain('r-power-grab');
+  });
+
+  // RULES.md ruling 4: for Strategic Plan, a Reinforcements card is a Tactic.
+  it('stores a Reinforcements card on a pick and plays it at the end of the turn; then it leaves the game', () => {
+    let s = cardGame({ me: ['r-strategic-plan'] });
+    const me = s.turn.player;
+    const pile = s.market.reinforcements;
+    const reserveMech = s.dice.find((d) => d.owner === me && d.loc.zone === 'reserve')!;
+    s.pending = [{ kind: 'takeCard', player: me, count: 1 }];
+    expect(legalActions(s)).toContainEqual({ type: 'takeCard', deck: 'reinforcement', index: 0, store: true });
+
+    s = apply(s, { type: 'takeCard', deck: 'reinforcement', index: 0, store: true });
+    expect(s.players[me].storedTactics).toEqual(['r-reinforcements']);
+    expect(s.market.reinforcements).toBe(pile - 1);
+    expect(s.pending).toEqual([]);
+    expect(die(s, reserveMech.id).loc.zone).toBe('reserve');
+
+    s = apply(s, { type: 'strategicPlanPlay', card: 'r-reinforcements' });
+    expect(s.pending[0]).toMatchObject({ kind: 'reinforcements', player: me, die: reserveMech.id });
+    s = apply(s, { type: 'reinforcements', to: null });
+    expect(die(s, reserveMech.id).loc.zone).toBe('salvageYard');
+    expect(s.players[me].storedTactics).toEqual([]);
+    expect(s.market.reinforcements).toBe(pile - 1);
+    expect(s.market.tacticDiscard).not.toContain('r-reinforcements');
+  });
+
+  it('takes a Reinforcements card as the free Tactic, even with no Tactic face up, but not with an empty reserve', () => {
+    let s = cardGame();
+    const me = s.turn.player;
+    const pile = s.market.reinforcements;
+    s.market.skillRow = ['r-strategic-plan'];
+    s.market.tacticRow = [];
+    s.market.tacticDeck = [];
+    s.pending = [{ kind: 'takeCard', player: me, count: 1 }];
+    s = apply(s, { type: 'takeCard', deck: 'skill', index: 0 });
+    expect(legalActions(s)).toEqual([{ type: 'strategicPlanTactic' }, { type: 'strategicPlanTactic', deck: 'reinforcement', index: 0 }]);
+    s = apply(s, { type: 'strategicPlanTactic', deck: 'reinforcement', index: 0 });
+    expect(s.players[me].storedTactics).toEqual(['r-reinforcements']);
+    expect(s.market.reinforcements).toBe(pile - 1);
+
+    let t = cardGame();
+    t.market.skillRow = ['r-strategic-plan'];
+    t.market.tacticRow = ['r-power-grab'];
+    for (const d of t.dice) if (d.owner === t.turn.player && d.loc.zone === 'reserve') d.loc = { zone: 'salvageYard' };
+    t.pending = [{ kind: 'takeCard', player: t.turn.player, count: 1 }];
+    t = apply(t, { type: 'takeCard', deck: 'skill', index: 0 });
+    expect(legalActions(t)).toEqual([{ type: 'strategicPlanTactic' }, { type: 'strategicPlanTactic', index: 0 }]);
+    expect(() => apply(t, { type: 'strategicPlanTactic', deck: 'reinforcement', index: 0 })).toThrow('Your reserve is empty');
+  });
+
+  it('loses a stored Reinforcements card from the game when Strategic Plan is discarded', () => {
+    let s = cardGame({ me: ['r-strategic-plan', 'r-tune-up', 'r-armour-piercing'] });
+    const me = s.turn.player;
+    const pile = s.market.reinforcements;
+    s.players[me].storedTactics = ['r-reinforcements', 'r-power-grab'];
+    s.market.reinforcements = pile - 1;
+    s.pending = [{ kind: 'discardSkill', player: me, reason: 'limit' }];
+    s = apply(s, { type: 'discardSkill', skill: 'r-strategic-plan' });
+    expect(s.players[me].storedTactics).toEqual([]);
+    expect(s.market.tacticDiscard).toContain('r-power-grab');
+    expect(s.market.tacticDiscard).not.toContain('r-reinforcements');
+    expect(s.market.reinforcements).toBe(pile - 1);
   });
 });
 
