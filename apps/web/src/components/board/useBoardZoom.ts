@@ -6,10 +6,11 @@ import { canZoom as zoomable, centredOn, clampCell, fitted, frame, place, softCe
 /** A pointer that moves less than this before it lifts is a tap, not a pan. */
 const TAP_SLOP = 8;
 /**
- * The wheel's zoom is drawn as a transform and committed once the wheel has been still this long. Long
- * enough not to land mid-pinch, where redrawing the map at its new size would drop frames.
+ * The wheel's zoom is drawn as a transform and committed once the wheel has been still this long: longer than the
+ * gaps in a trackpad's stream or a wheel spun, so it isn't redrawn at every event; short, as till then a trackpad's
+ * zoom shows soft (see `drawAt`).
  */
-const WHEEL_SETTLE = 250;
+const WHEEL_SETTLE = 120;
 /** The click a browser sends right after a drag ends, within this long, is the drag's and is ignored. */
 const DRAG_CLICK = 400;
 /** A flung map slows down with this time constant (ms), as a scrolled page does. */
@@ -25,6 +26,16 @@ const GLIDE_MS = 260;
  */
 const NOTCH_LAG = 60;
 const TRACKPAD_LAG = 28;
+/**
+ * The slowest the map eases towards where the wheel is taking it (px/ms, about a pixel a frame): it lands, and shows
+ * sharp, rather than creeping over its last pixel for a while, looking still but soft.
+ */
+const CRAWL = 0.06;
+/**
+ * A trackpad's zoom in is drawn this much further in than it has got to, as it will likely go on: drawn just as far,
+ * it would be drawn again at nearly every event.
+ */
+const DRAW_AHEAD = 1.5;
 
 export interface BoardZoom extends View {
   /** The wrap's size in pixels. */
@@ -66,8 +77,10 @@ function scrollsAround(el: HTMLElement): boolean {
  * scrolls) and `zoomBy` / `fit` / `centreOn` move it; the last three, and a wheel's notches, glide there. A
  * flung map carries on and slows down; pulled past an edge or a zoom limit, it gives and springs back. While a gesture is under way the board only gets a
  * CSS transform, and the wrap the class `gesture`; when it ends, the new size is committed as
- * `cell`, so dice, text and artwork redraw crisp. A drag never ends in a click on the board. A map of
- * another size starts fitted.
+ * `cell`, so dice, text and artwork redraw crisp. The browser draws a transformed map soft, so a glide (a wheel's
+ * notch, the buttons) commits where it's going as it starts, and is shown transformed only on the way: as it lands
+ * it shows as drawn, sharp at once. A trackpad's zoom in, which may go on, is drawn further in than it has got to.
+ * A drag never ends in a click on the board. A map of another size starts fitted.
  */
 export function useBoardZoom(wrap: RefObject<HTMLDivElement>, board: RefObject<HTMLDivElement>, rows: number, cols: number): BoardZoom {
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -96,7 +109,8 @@ export function useBoardZoom(wrap: RefObject<HTMLDivElement>, board: RefObject<H
     // What will be drawn: a hair past the whole map is the whole map.
     const next = canZoom && zoom > 1.001 ? place(f, clampCell(f, f.fit * zoom), v.x, v.y) : fitted(f); // as `current` works it out
     if (next.cell === current.cell && next.x === current.x && next.y === current.y) {
-      // Nothing to redraw; just drop the preview, and the view waiting to be drawn.
+      // Nothing to redraw; just drop the preview, and the view waiting to be drawn (asked for since, but not drawn).
+      setView(view);
       redraw.current?.();
       return;
     }
@@ -166,6 +180,7 @@ export function useBoardZoom(wrap: RefObject<HTMLDivElement>, board: RefObject<H
     let scrolls = false; // whether something around the board scrolls, as of this wheel burst
     let ctrlWheel = -Infinity; // when the last Ctrl+wheel (another browser's trackpad pinch) came
     let pinchFrom: View | null = null; // where Safari's trackpad pinch started
+    let ahead: View | null = null; // the view a gesture under way has asked to be drawn
     // The wrap's place on the page, measured when a gesture starts (the board moves, the wrap doesn't).
     let rect = el.getBoundingClientRect();
     const reduced = matchMedia(REDUCED_MOTION);
@@ -190,15 +205,41 @@ export function useBoardZoom(wrap: RefObject<HTMLDivElement>, board: RefObject<H
     const finish = () => {
       stop();
       clearTimeout(wheelTimer);
+      ahead = null;
       if (!live) return el.classList.remove('gesture');
       committed = live;
       live = null;
       latest.current.commit(committed);
     };
+    /**
+     * Have the map drawn as `to`, where the gesture is heading, so it shows as drawn, sharp, as soon as it gets there.
+     * With `at`, a zoom in that may go on, it's drawn only once `to` is further in than what's drawn, and then
+     * `DRAW_AHEAD` times further in again, around `at`, and shown shrunk till `finish`: the browser draws that steadily,
+     * where the map stretched past what's drawn flickers between soft and sharp as the browser draws it again.
+     */
+    const drawAt = (to: View, at?: { x: number; y: number }) => {
+      if (at) {
+        if (to.cell <= (ahead ?? latest.current.current).cell * 1.001) return;
+        to = zoomAround(latest.current.f, to, DRAW_AHEAD, at.x, at.y);
+      }
+      ahead = to;
+      // What's on screen stays there over the new drawing, even if that's drawn before the glide's first frame.
+      if (!live) preview(shown());
+      latest.current.commit(to);
+    };
+    /** The furthest a point in the wrap moves, in px, from the view `a` to `b`. */
+    const travel = (a: View, b: View) => {
+      const { w, h } = latest.current.f;
+      const s = b.cell / a.cell;
+      const along = (from: number, to: number, length: number) =>
+        Math.max(Math.abs(to - from * s), Math.abs(to + (length - from) * s - length));
+      return Math.max(along(a.x, b.x, w), along(a.y, b.y, h));
+    };
     /** Ease from what's on screen to `to`, then `done`. */
     const tween = (to: View, ms: number, done: () => void = finish) => {
       stop();
       const from = shown();
+      drawAt(to);
       if (reduced.matches) {
         preview(to);
         return done();
@@ -234,16 +275,19 @@ export function useBoardZoom(wrap: RefObject<HTMLDivElement>, board: RefObject<H
         chasing = true;
         let last = performance.now();
         const step = (now: number) => {
-          const dt = Math.min(50, now - last);
+          // (A frame's time can be from before this was asked for.)
+          const dt = Math.max(0, Math.min(50, now - last));
           last = now;
           const v = shown();
           const g = goal!;
-          if (Math.abs(g.cell - v.cell) < 0.05 && Math.abs(g.x - v.x) < 0.3 && Math.abs(g.y - v.y) < 0.3) {
+          const d = travel(v, g);
+          if (d <= CRAWL * dt) {
             preview(g);
             return stop();
           }
-          // Size and position change in step, so the point under the cursor stays put.
-          const k = 1 - Math.exp(-dt / lag);
+          // A share of the way each frame, but at least `CRAWL`. Size and position change in step, so the point
+          // under the cursor stays put (and every point moves `k` of its way).
+          const k = Math.max(1 - Math.exp(-dt / lag), (CRAWL * dt) / d);
           preview({ cell: v.cell + (g.cell - v.cell) * k, x: v.x + (g.x - v.x) * k, y: v.y + (g.y - v.y) * k });
           frame = requestAnimationFrame(step);
         };
@@ -390,8 +434,10 @@ export function useBoardZoom(wrap: RefObject<HTMLDivElement>, board: RefObject<H
       const next = zoomAround(f, from, Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.002)), at.x, at.y);
       if (next.cell === from.cell && next.x === from.x && next.y === from.y) return;
       clearTimeout(wheelTimer);
-      // A mouse wheel moves in notches (or a trackpad flicked hard: big steps).
-      chase(next, e.deltaMode !== 0 || (!e.ctrlKey && Math.abs(dy) >= 40) ? NOTCH_LAG : TRACKPAD_LAG);
+      // A mouse wheel moves in notches (or a trackpad flicked hard: big steps); a trackpad's stream goes on.
+      const notch = e.deltaMode !== 0 || (!e.ctrlKey && Math.abs(dy) >= 40);
+      drawAt(next, notch ? undefined : at);
+      chase(next, notch ? NOTCH_LAG : TRACKPAD_LAG);
       settle();
     };
     /**
@@ -413,7 +459,9 @@ export function useBoardZoom(wrap: RefObject<HTMLDivElement>, board: RefObject<H
         if (!pinchFrom || pointers.size || performance.now() - ctrlWheel < WHEEL_SETTLE) return;
         const at = Number.isFinite(e.clientX) ? local(e) : { x: f.w / 2, y: f.h / 2 };
         clearTimeout(wheelTimer);
-        chase(zoomAround(f, pinchFrom, e.scale, at.x, at.y), TRACKPAD_LAG);
+        const next = zoomAround(f, pinchFrom, e.scale, at.x, at.y);
+        drawAt(next, at);
+        chase(next, TRACKPAD_LAG);
       } else if (pinchFrom) {
         pinchFrom = null;
         settle();
